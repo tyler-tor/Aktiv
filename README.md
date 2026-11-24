@@ -30,10 +30,12 @@ Welcome to my application where users can view/create/delete Routes and interact
   5. Now create and seed your database using the following
     - flask db upgrade
     - flask seed all   (only seeds an empty database; `flask seed all --reset` wipes and re-seeds, local only)
-  6. Once that is done confirm you are in the root of your project folder, then run 'flask run'
-     (the app is built by `create_app()` in `app/__init__.py`; in production run `gunicorn "app:create_app()"`)
+  6. Once that is done confirm you are in the root of your project folder, then run 'flask run' (port 8000, from .flaskenv)
+     (the app is built by `create_app()` in `app/__init__.py`; in production gunicorn runs `wsgi:app`, see the Dockerfile)
+     Or, with Docker: `docker compose up --build` runs the API on port 8000 with its own database.
   7. Now in a new terminal 'cd' into your react-app folder and run 'npm install' so all dependencies will install
-  8. Now run 'npm run dev' (or 'npm start') to start the Vite dev server; it forwards /api requests to Flask on port 5000
+  8. Now run 'npm run dev' (or 'npm start') to start the Vite dev server; it forwards /api requests to Flask on port 8000
+     (set VITE_BACKEND_URL in react-app/.env.local to use another address)
   9. The application will start at http://localhost:3000/
 
 ## Walkthrough of application
