@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import BaseMap from '../Map/BaseMap';
 import RouteLine from '../Map/RouteLine';
 import FitBounds from '../Map/FitBounds';
+import MapPin from '../Map/MapPin';
 import { useParams } from 'react-router';
 import { useSelector, useDispatch } from 'react-redux';
 import { getCurrentRoute } from '../../store/routes';
@@ -106,6 +107,8 @@ function RouteDisplay() {
                         >
                             <RouteLine points={linePoints} approximate={!routed} />
                             <FitBounds points={linePoints} />
+                            <MapPin position={current.startingPoint} variant='start' label='Start' />
+                            <MapPin position={current.endingPoint} variant='end' label='Finish' />
                         </BaseMap>
                     </div>
                     <p className='detail__desc'>{current.description}</p>

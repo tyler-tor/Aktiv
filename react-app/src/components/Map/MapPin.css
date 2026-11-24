@@ -1,0 +1,17 @@
+/* Pins are HTML elements on top of the map canvas, so they use the
+   light-theme colours (the Outdoors map style itself is always light). */
+.map-pin { display: block; width: 22px; height: 22px; padding: 0; border-radius: 50%; box-sizing: border-box;
+  box-shadow: 0 2px 6px rgb(20 16 63 / 0.4); transition: transform 0.15s ease; font: inherit; }
+.map-pin--interactive { cursor: pointer; }
+.map-pin--interactive:hover { transform: scale(1.15); }
+.map-pin:focus-visible { outline: 3px solid #14103F; outline-offset: 2px; }
+.map-pin--pin, .map-pin--start { background: #3B2FD9; border: 3px solid #fff; }
+.map-pin--end { background: #fff; border: 5px solid #3B2FD9; }
+.map-pin--waypoint { width: 16px; height: 16px; background: #fff; border: 3px solid #3B2FD9; }
+.mapboxgl-marker:has(.map-pin--interactive) { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .map-pin { transition: none; } }
+
+/* Popup on the home map (existing info-window look). */
+.route-popup .mapboxgl-popup-content { padding: var(--s-3) var(--s-4); border-radius: var(--r-md); box-shadow: var(--shadow-lift); }
+.route-popup .mapboxgl-popup-close-button { width: 28px; height: 28px; font-size: 1.25rem; color: #14103F; }
+.route-popup .mapboxgl-popup-close-button:focus-visible { outline: 3px solid #3B2FD9; }

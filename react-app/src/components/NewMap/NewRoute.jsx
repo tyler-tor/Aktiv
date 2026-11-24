@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 import { addRoute } from '../../store/routes'
 import ImageUploadComponent from '../ImageUploadComponenet';
 import BaseMap from '../Map/BaseMap';
+import MapPin from '../Map/MapPin';
 import { straightLineM } from '../../utils/geo';
 import { useUnits } from '../../context/Units'
 import { formatDuration } from '../../utils/format'
@@ -116,7 +117,10 @@ function NewRoute() {
               label='Route map: click to place the selected point'
               cursor={placing ? 'crosshair' : undefined}
               onClick={handleMarkerSet}
-            />
+            >
+              {start && <MapPin position={start} variant='start' label='Start' draggable onMove={setStart} />}
+              {end && <MapPin position={end} variant='end' label='Finish' draggable onMove={setEnd} />}
+            </BaseMap>
           </div>
           {matrix && (
             <p className='new__result'>

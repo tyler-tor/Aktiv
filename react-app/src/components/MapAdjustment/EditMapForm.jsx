@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { updateRoute } from '../../store/routes';
 import BaseMap from '../Map/BaseMap';
+import MapPin from '../Map/MapPin';
 import { useToast } from '../../context/Toast';
 import { boundsOf } from '../../utils/geo';
 
@@ -9,8 +10,8 @@ function EditMapForm({ route, onClose }) {
     const currUser = useSelector(state => state.session.user)
     const dispatch = useDispatch()
     const toast = useToast()
-    const [start] = useState({ ...route?.startingPoint })
-    const [end] = useState({ ...route?.endingPoint })
+    const [start, setStart] = useState({ ...route?.startingPoint })
+    const [end, setEnd] = useState({ ...route?.endingPoint })
     const [errors, setErrors] = useState([]);
     const [saving, setSaving] = useState(false);
     const [title, setTitle] = useState(route?.title)
@@ -66,7 +67,10 @@ function EditMapForm({ route, onClose }) {
             <h2 className='dialog__title'>Edit route</h2>
             <p className='dialog__text'>Drag the pins to change the start or finish.</p>
             <div className='edit-map'>
-                <BaseMap initialViewState={initialView} className='edit-map__map' label='Route map' />
+                <BaseMap initialViewState={initialView} className='edit-map__map' label='Route map'>
+                    <MapPin position={start} variant='start' label='Start' draggable onMove={setStart} />
+                    <MapPin position={end} variant='end' label='Finish' draggable onMove={setEnd} />
+                </BaseMap>
             </div>
             <form className='form' onSubmit={handleSubmit}>
                 <div className='form-errors' role='alert'>
