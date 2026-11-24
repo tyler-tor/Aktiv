@@ -103,7 +103,7 @@ function RouteDisplay() {
                             initialViewState={initialView}
                             className='detail__map'
                             label={`Map of the route ${current.title}`}
-                            fallback={<RouteSketch polyline={current.polyline} precision={current.polylinePrecision} start={current.startingPoint} end={current.endingPoint} title={current.title} />}
+                            fallback={<RouteSketch polyline={current.polyline} precision={current.polylinePrecision} start={current.startingPoint} end={current.endingPoint} waypoints={current.waypoints} title={current.title} />}
                         >
                             <RouteLine points={linePoints} approximate={!routed} />
                             <FitBounds points={linePoints} />

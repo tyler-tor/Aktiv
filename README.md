@@ -9,9 +9,8 @@ Welcome to my application where users can view/create/delete Routes and interact
 - React
 - Redux
 - CSS
-- GoogleMaps API
+- Mapbox GL JS (react-map-gl) and the Mapbox Directions API
 - AWS
-- react-google-maps/api
 - Flask
 - Alembic
 - DockerFile
@@ -91,7 +90,7 @@ Welcome to my application where users can view/create/delete Routes and interact
 
 
 ![image](https://user-images.githubusercontent.com/93111660/206815481-c963c8cc-2133-4490-a22b-a76667ba59e5.png)
-- By selecting either 'Set Start Point' or 'Set End Point' This will give you access to place a marker on the map, once all fields are completed it will automatically set your route and the distance of the route
+- Click the map to place a start, a finish and any stops in between (drag a pin to adjust it). The route, its distance and its expected time are worked out for you
 
 - You also have the ability to set a picture for your route with some information about it.
 
@@ -103,7 +102,7 @@ Welcome to my application where users can view/create/delete Routes and interact
 - If you are the user that created the route you will have access to edit or delete the desired route.
 
 ![image](https://user-images.githubusercontent.com/93111660/206815971-5d969558-dd1c-42cc-bc9b-bfe4c4230b38.png)
-- When selecting to edit a edit modal will be brought up where you can drag your start/end point markers to the desired place and update your route
+- When selecting to edit a edit modal will be brought up where you can drag the route's pins, add or remove stops and update your route
 
 - Once completed it will reload the data and show you your updated route
 

@@ -1,4 +1,4 @@
-"""Store the Google Directions polyline on routes (A28)
+"""Store the directions polyline on routes (A28)
 
 routes.encoded_polyline (text, nullable): the encoded path between the start and
 end point, computed once by the server when a route is created or edited

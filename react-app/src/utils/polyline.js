@@ -1,6 +1,7 @@
-// Google "encoded polyline" decoder, so stored routes can be drawn without
-// loading any Google library (see app/services/directions.py on the server).
-// https://developers.google.com/maps/documentation/utilities/polylinealgorithm
+// Decoder for the "encoded polyline" format (the compact text form of a list
+// of points that the Directions API returns and the server stores, see
+// app/services/directions.py), so stored routes can be drawn without loading
+// any map library: the activity feed sketches and the route map both use it.
 
 // "_p~iF~ps|U_ulLnnqC" -> [{ lat: 38.5, lng: -120.2 }, ...]
 // precision = decimal places used when encoding: 6 for paths from Mapbox

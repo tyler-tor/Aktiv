@@ -5,8 +5,8 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   server: {
-    // Same port as the old Create React App dev server, so existing Google
-    // Maps key referrer restrictions (http://localhost:3000/*) keep working.
+    // Same port as the old Create React App dev server; the Mapbox public
+    // token's URL restriction allows http://localhost:3000/*.
     port: 3000,
     // In development the browser talks only to Vite (localhost:3000); Vite
     // forwards every /api request to Flask, so cookies stay same-origin and

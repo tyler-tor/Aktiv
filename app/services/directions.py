@@ -17,8 +17,8 @@ only read here and never sent to the browser or written to logs.
 Without the token, or when Mapbox answers with an error, nothing is stored
 and the app falls back to a straight line between the points.
 
-Geometry format: "polyline6", Google's encoded polyline algorithm with six
-decimal places instead of five (about 10 cm instead of about 1 m). The
+Geometry format: "polyline6", the standard encoded polyline algorithm with
+six decimal places instead of five (about 10 cm instead of about 1 m). The
 precision is stored next to each polyline (routes.polyline_precision), so
 paths stored earlier with precision 5 still decode correctly.
 """

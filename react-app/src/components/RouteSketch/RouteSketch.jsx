@@ -5,19 +5,21 @@ import './RouteSketch.css';
 const WIDTH = 480;
 const HEIGHT = 270;
 
-// A small drawing of a route: the stored polyline (or, for routes saved without
-// one, a dashed straight line between the two points) on a soft grid, with a
-// filled dot at the start and a ring at the finish. It is plain SVG built from
-// data we already have, so it needs no Google request, no key and no network:
-// the activity feed can show dozens of these instantly.
-function RouteSketch({ polyline, precision, start, end, title, kind = 'route' }) {
+// A small drawing of a route: the stored path (decoded from the polyline the
+// server stores; or, for routes saved without one, dashed straight lines
+// through start, waypoints and finish) on a soft grid, with a filled dot at
+// the start and a ring at the finish. It is plain SVG built from data we
+// already have, so it needs no map library, no token and no network: the
+// activity feed can show dozens of these instantly, and it stands in for the
+// map when the map cannot load.
+function RouteSketch({ polyline, precision, start, end, waypoints, title, kind = 'route' }) {
     const { path, from, to, approximate } = useMemo(() => {
         const decoded = decodePolyline(polyline, precision);
         const approximate = decoded.length < 2;
-        const points = approximate ? [start, end].filter(Boolean) : decoded;
+        const points = approximate ? [start, ...(waypoints || []), end].filter(Boolean) : decoded;
         const projected = projectPoints(points, WIDTH, HEIGHT);
         return { path: projected.path, from: projected.start, to: projected.end, approximate };
-    }, [polyline, precision, start, end]);
+    }, [polyline, precision, start, end, waypoints]);
 
     return (
         <svg className={`route-sketch route-sketch--${kind}`} viewBox={`0 0 ${WIDTH} ${HEIGHT}`}

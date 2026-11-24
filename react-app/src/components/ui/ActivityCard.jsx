@@ -60,7 +60,7 @@ export default function ActivityCard({ activity, kind, showOwner = true, heading
 
             <Link to={href} className="media activity__media" tabIndex={-1} aria-hidden="true">
                 {isRoute
-                    ? <RouteSketch polyline={activity.polyline} precision={activity.polylinePrecision} start={activity.startingPoint} end={activity.endingPoint} title={activity.title} />
+                    ? <RouteSketch polyline={activity.polyline} precision={activity.polylinePrecision} start={activity.startingPoint} end={activity.endingPoint} waypoints={activity.waypoints} title={activity.title} />
                     : <img src={activity.imageUrl} alt="" loading="lazy" decoding="async" />}
             </Link>
 
