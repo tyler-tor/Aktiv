@@ -17,3 +17,7 @@ CHANGES.md
 MODERNIZATION_PLAN.md
 docs/WALKTHROUGH.md
 docs/MAPBOX.md
+
+# Local database backups
+*.db.bak
+*.sqlite3.bak
