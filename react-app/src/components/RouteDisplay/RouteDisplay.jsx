@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import BaseMap from '../Map/BaseMap';
+import RouteLine from '../Map/RouteLine';
+import FitBounds from '../Map/FitBounds';
 import { useParams } from 'react-router';
 import { useSelector, useDispatch } from 'react-redux';
 import { getCurrentRoute } from '../../store/routes';
@@ -46,12 +48,18 @@ function RouteDisplay() {
     // The path comes from the server (A28): decode it once per route.
     const path = useMemo(() => decodePolyline(route?.polyline, route?.polylinePrecision), [route?.polyline, route?.polylinePrecision])
 
-    // The map opens already framed around the route (start, finish and the path).
-    const initialView = useMemo(() => {
-        if (!route?.startingPoint) return undefined
-        const points = path.length >= 2 ? path : [route.startingPoint, route.endingPoint]
-        return { bounds: boundsOf(points), fitBoundsOptions: { padding: 48 } }
-    }, [route?.startingPoint, route?.endingPoint, path])
+    // What to draw: the stored path, or (no path stored yet) straight lines
+    // through start, waypoints and finish, drawn dashed.
+    const routed = path.length >= 2
+    const linePoints = useMemo(() => {
+        if (routed || !route?.startingPoint) return path
+        return [route.startingPoint, ...(route.waypoints || []), route.endingPoint]
+    }, [routed, path, route?.startingPoint, route?.endingPoint, route?.waypoints])
+
+    // The map opens already framed around the route.
+    const initialView = useMemo(() => (
+        linePoints.length ? { bounds: boundsOf(linePoints), fitBoundsOptions: { padding: 48 } } : undefined
+    ), [linePoints])
 
     const current = route && String(route.id) === String(routeId) && route.ownerInfo ? route : null
 
@@ -95,7 +103,10 @@ function RouteDisplay() {
                             className='detail__map'
                             label={`Map of the route ${current.title}`}
                             fallback={<RouteSketch polyline={current.polyline} precision={current.polylinePrecision} start={current.startingPoint} end={current.endingPoint} title={current.title} />}
-                        />
+                        >
+                            <RouteLine points={linePoints} approximate={!routed} />
+                            <FitBounds points={linePoints} />
+                        </BaseMap>
                     </div>
                     <p className='detail__desc'>{current.description}</p>
                 </div>
