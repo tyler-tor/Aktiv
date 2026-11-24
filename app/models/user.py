@@ -1,6 +1,11 @@
+from sqlalchemy import event
 from .db import db, utcnow, iso
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import UserMixin
+
+# The shared demo account (the "Demo login" button). Its data is restored
+# nightly by `flask demo reset` (app/seeds/demo.py).
+DEMO_EMAIL = 'demo@aa.io'
 
 # Association table for friendships ("followed_id is followed by follower_id").
 # The two ids together are the primary key (no duplicates, never NULL), and
@@ -53,6 +58,11 @@ class User(db.Model, UserMixin):
     def check_password(self, password):
         return check_password_hash(self.password, password)
 
+    @property
+    def is_demo(self):
+        """True for the shared demo account."""
+        return self.email == DEMO_EMAIL
+
     def to_summary(self):
         """The small public view of a user (lists, owner info, friends)."""
         return {
@@ -87,3 +97,16 @@ class User(db.Model, UserMixin):
             data['routes'] = [route.to_dict() for route in sorted(self.routes, key=lambda r: r.id)]
             data['workouts'] = [workout.to_dict() for workout in sorted(self.workouts, key=lambda w: w.id)]
         return data
+
+
+class DemoAccountProtected(Exception):
+    """Raised when something tries to delete the shared demo account."""
+
+
+@event.listens_for(User, 'before_delete')
+def _protect_demo_account(mapper, connection, user):
+    # Every visitor uses the demo account; deleting it through the app would
+    # break "Demo login" for everyone until the nightly reset. (Bulk deletes
+    # such as `flask seed undo` on a local database are not affected.)
+    if user.email == DEMO_EMAIL:
+        raise DemoAccountProtected('The demo account cannot be deleted.')

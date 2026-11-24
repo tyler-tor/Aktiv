@@ -3,8 +3,9 @@ import secrets
 from flask import current_app
 
 from app.models import db, User
+from app.models.user import DEMO_EMAIL
 
-DEMO_EMAIL = 'demo@aa.io'
+# The demo account's password is public on purpose (the "Demo login" button).
 DEMO_PASSWORD = 'password'
 
 
