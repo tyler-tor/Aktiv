@@ -23,6 +23,7 @@ from .api.workout_routes import workout_routes
 from .api.comments_routes import comment_routes
 from .api.me_routes import me_routes
 from .api.img_routes import img_routes
+from .api.directions_routes import directions_routes
 from .seeds import seed_commands
 from .services.directions import directions_commands
 
@@ -88,6 +89,7 @@ def create_app(config_name=None):
     app.register_blueprint(comment_routes, url_prefix='/api/comments')
     app.register_blueprint(img_routes, url_prefix='/api/img')
     app.register_blueprint(me_routes, url_prefix='/api/me')
+    app.register_blueprint(directions_routes, url_prefix='/api/directions')
 
     register_hooks(app)
     register_app_routes(app)

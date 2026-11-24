@@ -162,6 +162,9 @@ class Config:
         # the server (route paths and the live preview). Optional: without it
         # routes are saved without a stored path. Never sent to the browser.
         self.MAPBOX_SERVER_TOKEN = os.environ.get('MAPBOX_SERVER_TOKEN') or None
+        # Live route previews per user per minute (each one is a Directions
+        # request; counted per gunicorn worker).
+        self.DIRECTIONS_PREVIEW_PER_MINUTE = _env_int('DIRECTIONS_PREVIEW_PER_MINUTE', 30)
 
         # /api/docs lists every route; on by default except in production.
         self.ENABLE_API_DOCS = _env_flag('ENABLE_API_DOCS', not self.IS_PRODUCTION)

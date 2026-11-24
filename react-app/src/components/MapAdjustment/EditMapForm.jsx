@@ -1,45 +1,53 @@
-import React, { useState, useEffect } from 'react'
-import { useSelector, useDispatch } from 'react-redux'
+import React, { useState, useEffect, useMemo } from 'react'
+import { useDispatch } from 'react-redux'
 import { updateRoute } from '../../store/routes';
-import BaseMap from '../Map/BaseMap';
-import MapPin from '../Map/MapPin';
+import RouteEditor, { PreviewSummary, usePath } from '../Map/RouteEditor';
+import useRoutePreview from '../../hooks/useRoutePreview';
 import { useToast } from '../../context/Toast';
-import { boundsOf } from '../../utils/geo';
+import { useUnits } from '../../context/Units';
+import { formatDuration } from '../../utils/format';
+import { boundsOf, pointsPayload, routePoints, straightLineM } from '../../utils/geo';
+
+const shapeKey = (points, mode) => `${mode}|${points.map((p) => `${p.lat},${p.lng}`).join(';')}`
 
 function EditMapForm({ route, onClose }) {
-    const currUser = useSelector(state => state.session.user)
     const dispatch = useDispatch()
     const toast = useToast()
-    const [start, setStart] = useState({ ...route?.startingPoint })
-    const [end, setEnd] = useState({ ...route?.endingPoint })
+    const { distance: fmtDistance } = useUnits()
+    const original = useMemo(() => routePoints(route), [route])
+    const [points, setPoints] = useState(original)
     const [errors, setErrors] = useState([]);
     const [saving, setSaving] = useState(false);
     const [title, setTitle] = useState(route?.title)
     const [description, setDescription] = useState(route?.description)
     const [travelingMode, setTravelingMode] = useState(route?.travelMode)
-    // metres / seconds as stored; the server recomputes them when the points or mode change
-    const distance = route?.distanceM
-    const duration = route?.durationS
 
-    const initialView = route
-        ? { bounds: boundsOf([route.startingPoint, route.endingPoint]), fitBoundsOptions: { padding: 40 } }
-        : undefined
+    // Only ask for a new preview once the points or the mode differ from the
+    // saved route (opening the dialog costs no Directions request).
+    const changed = shapeKey(points, travelingMode) !== shapeKey(original, route?.travelMode)
+    const preview = useRoutePreview(points, travelingMode, changed)
+    const previewPath = usePath(preview.routed ? preview.polyline : null, preview.precision)
+    const storedPath = usePath(route?.polyline, route?.polylinePrecision)
+    const path = changed ? previewPath : storedPath
+
+    const initialView = useMemo(() => (
+        original.length ? { bounds: boundsOf(original), fitBoundsOptions: { padding: 40 } } : undefined
+    ), [original])
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-
+        if (points.length < 2) {
+            setErrors(['A route needs a start and a finish'])
+            return
+        }
         const payload = {
             id: route.id,
-            user_id: currUser.id,
-            title: title,
-            description: description,
-            start_lat: start.lat,
-            start_lng: start.lng,
-            end_lat: end.lat,
-            end_lng: end.lng,
+            title,
+            description,
+            ...pointsPayload(points),
             traveling_mode: travelingMode,
-            distance_m: distance,
-            duration_s: duration,
+            distance_m: changed ? (preview.distanceM ?? straightLineM(points)) : route.distanceM,
+            duration_s: changed ? (preview.durationS ?? null) : route.durationS,
             image_url: route.imageUrl
         }
         setSaving(true)
@@ -53,10 +61,9 @@ function EditMapForm({ route, onClose }) {
         }
     }
 
-
     useEffect(() => {
         setErrors([])
-    }, [title, description, travelingMode])
+    }, [title, description, travelingMode, points])
 
     if (!route) {
         return null
@@ -65,12 +72,11 @@ function EditMapForm({ route, onClose }) {
     return (
         <div className='dialog dialog--wide'>
             <h2 className='dialog__title'>Edit route</h2>
-            <p className='dialog__text'>Drag the pins to change the start or finish.</p>
+            <p className='dialog__text'>Drag the pins to move them, click the map to extend the route, or remove points in the list.</p>
             <div className='edit-map'>
-                <BaseMap initialViewState={initialView} className='edit-map__map' label='Route map'>
-                    <MapPin position={start} variant='start' label='Start' draggable onMove={setStart} />
-                    <MapPin position={end} variant='end' label='Finish' draggable onMove={setEnd} />
-                </BaseMap>
+                <RouteEditor points={points} onChange={setPoints} path={path} initialViewState={initialView}
+                    className='edit-map__map' label='Route map' />
+                {changed && <PreviewSummary preview={preview} formatDistance={fmtDistance} formatDuration={formatDuration} />}
             </div>
             <form className='form' onSubmit={handleSubmit}>
                 <div className='form-errors' role='alert'>
@@ -78,17 +84,18 @@ function EditMapForm({ route, onClose }) {
                 </div>
                 <div className='field'>
                     <label htmlFor='em-title'>Title</label>
-                    <input id='em-title' type='text' required className='input' value={title} onChange={(e) => setTitle(e.target.value)} />
+                    <input id='em-title' type='text' required maxLength={30} className='input' value={title} onChange={(e) => setTitle(e.target.value)} />
                 </div>
                 <div className='field'>
                     <label htmlFor='em-desc'>Description</label>
-                    <textarea id='em-desc' required className='textarea' value={description} onChange={(e) => setDescription(e.target.value)} />
+                    <textarea id='em-desc' required maxLength={1000} className='textarea' value={description} onChange={(e) => setDescription(e.target.value)} />
                 </div>
                 <div className='field'>
                     <label htmlFor='em-mode'>Travel mode</label>
                     <select id='em-mode' className='select' value={travelingMode} onChange={(e) => setTravelingMode(e.target.value)}>
                         <option value='WALKING'>Walking</option>
                         <option value='BICYCLING'>Cycling</option>
+                        {travelingMode === 'DRIVING' && <option value='DRIVING'>Driving</option>}
                     </select>
                 </div>
                 <div className='btn-row dialog__actions'>

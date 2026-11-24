@@ -35,3 +35,16 @@ export const boundsOf = (points) => {
     }
     return [[west, south], [east, north]];
 };
+
+// A route's points (start, waypoints..., finish) as the fields the routes API expects.
+export const pointsPayload = (points) => ({
+    start_lat: points[0].lat,
+    start_lng: points[0].lng,
+    end_lat: points[points.length - 1].lat,
+    end_lng: points[points.length - 1].lng,
+    waypoints: points.slice(1, -1),
+});
+
+// A stored route's points in travel order.
+export const routePoints = (route) => (
+    route ? [route.startingPoint, ...(route.waypoints || []), route.endingPoint] : []);

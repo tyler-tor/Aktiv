@@ -87,6 +87,7 @@ export const updateRoute = (route) => async (dispatch) => {
             start_lng: route.start_lng,
             end_lat: route.end_lat,
             end_lng: route.end_lng,
+            waypoints: route.waypoints,
             traveling_mode: route.traveling_mode,
             distance_m: route.distance_m,
             duration_s: route.duration_s,

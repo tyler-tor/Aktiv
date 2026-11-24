@@ -12,4 +12,4 @@
 @media (max-width: 480px) { #modal-content { padding: var(--s-5) var(--s-4); } }
 .dialog--wide { width: 100%; }
 #modal-content:has(.dialog--wide) { width: min(100%, 40rem); }
-.edit-map__map { width: 100%; height: 240px; border-radius: var(--r-md); display: grid; place-items: center; color: var(--text-muted); }
+.edit-map__map { width: 100%; height: 280px; border-radius: var(--r-md); display: grid; place-items: center; color: var(--text-muted); }

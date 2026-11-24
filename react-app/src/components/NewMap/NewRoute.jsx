@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react'
-import { useSelector, useDispatch } from 'react-redux'
+import { useDispatch } from 'react-redux'
 import { useNavigate } from 'react-router';
 import { addRoute } from '../../store/routes'
 import ImageUploadComponent from '../ImageUploadComponenet';
-import BaseMap from '../Map/BaseMap';
-import MapPin from '../Map/MapPin';
-import { straightLineM } from '../../utils/geo';
+import RouteEditor, { PreviewSummary, usePath } from '../Map/RouteEditor';
+import useRoutePreview from '../../hooks/useRoutePreview';
+import { pointsPayload, straightLineM } from '../../utils/geo';
 import { useUnits } from '../../context/Units'
 import { formatDuration } from '../../utils/format'
 import { useToast } from '../../context/Toast'
@@ -15,13 +15,9 @@ import '../ui/Forms.css'
 const INITIAL_VIEW = { latitude: 37.090240, longitude: -95.712891, zoom: 3.2 };
 
 function NewRoute() {
-  const currUser = useSelector(state => state.session.user)
   const dispatch = useDispatch()
   const navigate = useNavigate();
-  const [allowStart, setAllowStart] = useState(false)
-  const [allowEnd, setAllowEnd] = useState(false)
-  const [start, setStart] = useState(null)
-  const [end, setEnd] = useState(null)
+  const [points, setPoints] = useState([])
   const [errors, setErrors] = useState([]);
   const [saving, setSaving] = useState(false)
   const toast = useToast()
@@ -31,102 +27,57 @@ function NewRoute() {
   const [description, setDescription] = useState('')
   const [url, setUrl] = useState('');
   const [travelingMode, setTravelingMode] = useState('')
-  // Straight-line estimate; the server replaces it with the routed distance and time when it saves.
-  const matrix = start && end ? { distanceM: straightLineM([start, end]), durationS: null } : null
-  const distance = matrix ? matrix.distanceM : null
-  const duration = null
+  // Live path, distance and time from the server (Mapbox), once there are two points and a mode
+  const preview = useRoutePreview(points, travelingMode)
+  const path = usePath(preview.routed ? preview.polyline : null, preview.precision)
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    if(!start && !end) {
-      setErrors(['You need to set a Start and End point'])
-    }else if (!start) {
-      setErrors(['You need to set a Start Point'])
-    }else if (!end) {
-      setErrors(['You need to set a End Point'])
-    }else if (!url) {
+    if (points.length < 2) {
+      setErrors(['Place a start and a finish on the map'])
+      return
+    }
+    if (!url) {
       setErrors(['You need to upload a image for your route'])
-    }else {
-
-      if(errors.length < 1){
-        const payload = {
-          user_id: currUser.id,
-          title: title,
-          description: description,
-          start_lat: parseFloat(start.lat),
-          start_lng: parseFloat(start.lng),
-          end_lat: parseFloat(end.lat),
-          end_lng: parseFloat(end.lng),
-          traveling_mode: travelingMode,
-          distance_m: distance,
-          duration_s: duration,
-          image_url: url
-        }
-
-        setSaving(true)
-        const data = await dispatch(addRoute(payload))
-        setSaving(false)
-        if (data) {
-          setErrors(data)
-        }else {
-          toast.success('Route saved')
-          navigate('/routes')
-        }
-      }
+      return
     }
-  }
-
-  const handleMarkerSet = (e) => {
-    if (allowStart === true) {
-      setStart({ lat: e.lngLat.lat, lng: e.lngLat.lng })
+    const payload = {
+      title,
+      description,
+      ...pointsPayload(points),
+      traveling_mode: travelingMode,
+      // The server recomputes these from Mapbox when it saves; they are the
+      // fallback when directions are not available.
+      distance_m: preview.distanceM ?? straightLineM(points),
+      duration_s: preview.durationS ?? null,
+      image_url: url
     }
-    if (allowEnd === true) {
-      setEnd({ lat: e.lngLat.lat, lng: e.lngLat.lng })
+    setSaving(true)
+    const data = await dispatch(addRoute(payload))
+    setSaving(false)
+    if (data) {
+      setErrors(data)
+    } else {
+      toast.success('Route saved')
+      navigate('/routes')
     }
   }
 
   useEffect(() => {
     setErrors([])
-  }, [start, end, url])
-
-  const placing = allowStart ? 'start' : allowEnd ? 'end' : null
-  const hint = placing === 'start' ? 'Click the map to place the start.'
-    : placing === 'end' ? 'Click the map to place the finish.'
-    : 'Choose Set start or Set finish, then click the map. Drag a pin to adjust it.'
+  }, [points, url])
 
   return (
     <div className='page new'>
       <header className='new__head'>
         <h1 className='new__title'>Plan a route</h1>
-        <p className='page-lead'>Place a start and a finish. Distance and time are worked out for you.</p>
+        <p className='page-lead'>Click the map to place a start, a finish and any stops in between. Distance and time are worked out for you.</p>
       </header>
       <div className='new__grid'>
         <section className='new__map-col' aria-label='Route map'>
-          <div className='segmented' role='group' aria-label='Which pin to place'>
-            <button type='button' aria-pressed={allowStart}
-              onClick={() => { setAllowStart(true); setAllowEnd(false) }}>Set start{start ? ' (placed)' : ''}</button>
-            <button type='button' aria-pressed={allowEnd}
-              onClick={() => { setAllowEnd(true); setAllowStart(false) }}>Set finish{end ? ' (placed)' : ''}</button>
-          </div>
-          <p className='field-hint' role='status'>{hint}</p>
-          <div className='media'>
-            <BaseMap
-              initialViewState={INITIAL_VIEW}
-              className='new__map'
-              label='Route map: click to place the selected point'
-              cursor={placing ? 'crosshair' : undefined}
-              onClick={handleMarkerSet}
-            >
-              {start && <MapPin position={start} variant='start' label='Start' draggable onMove={setStart} />}
-              {end && <MapPin position={end} variant='end' label='Finish' draggable onMove={setEnd} />}
-            </BaseMap>
-          </div>
-          {matrix && (
-            <p className='new__result'>
-              About <strong>{fmtDistance(matrix.distanceM)}</strong> in a straight line{matrix.durationS ? <> (about <strong>{formatDuration(matrix.durationS)}</strong>)</> : null}
-            </p>
-          )}
+          <RouteEditor points={points} onChange={setPoints} path={path} initialViewState={INITIAL_VIEW} />
+          {points.length >= 2 && !travelingMode && <p className='field-hint'>Choose a travel mode to see the route.</p>}
+          <PreviewSummary preview={preview} formatDistance={fmtDistance} formatDuration={formatDuration} />
         </section>
         <form className='form card new__form' onSubmit={handleSubmit}>
           <div className='form-errors' role='alert'>
@@ -139,11 +90,11 @@ function NewRoute() {
           </div>
           <div className='field'>
             <label htmlFor='nr-title'>Title</label>
-            <input id='nr-title' type='text' required className='input' value={title} onChange={(e) => setTitle(e.target.value)} />
+            <input id='nr-title' type='text' required maxLength={30} className='input' value={title} onChange={(e) => setTitle(e.target.value)} />
           </div>
           <div className='field'>
             <label htmlFor='nr-desc'>Description</label>
-            <textarea id='nr-desc' required className='textarea' value={description} onChange={(e) => setDescription(e.target.value)} />
+            <textarea id='nr-desc' required maxLength={1000} className='textarea' value={description} onChange={(e) => setDescription(e.target.value)} />
           </div>
           <div className='field'>
             <label htmlFor='nr-mode'>Travel mode</label>

@@ -1,0 +1,12 @@
+.route-editor { display: grid; gap: var(--s-3); }
+.route-editor__tools { align-items: center; }
+.route-editor__points { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-1); font-size: var(--text-sm); }
+.route-editor__points li { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
+.route-editor__name { font-weight: 700; min-width: 6.5rem; }
+.route-editor__coords { color: var(--text-muted); font-variant-numeric: tabular-nums; flex: 1 1 auto; }
+.route-editor__dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; }
+.route-editor__dot--start { background: var(--accent); }
+.route-editor__dot--end { background: var(--surface); border: 3px solid var(--accent); }
+.route-editor__dot--way { width: 10px; height: 10px; background: var(--surface); border: 2px solid var(--accent); }
+.route-preview { margin: 0; }
+.route-preview__note { display: block; color: var(--text-muted); font-size: var(--text-sm); }
