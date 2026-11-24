@@ -3,9 +3,13 @@
 // https://developers.google.com/maps/documentation/utilities/polylinealgorithm
 
 // "_p~iF~ps|U_ulLnnqC" -> [{ lat: 38.5, lng: -120.2 }, ...]
-export const decodePolyline = (encoded) => {
+// precision = decimal places used when encoding: 6 for paths from Mapbox
+// ("polyline6"), 5 for paths stored before the move to Mapbox. The server
+// sends it with every path (polylinePrecision).
+export const decodePolyline = (encoded, precision = 5) => {
     const points = [];
     if (!encoded) return points;
+    const factor = 10 ** precision;
     let index = 0;
     let lat = 0;
     let lng = 0;
@@ -23,7 +27,7 @@ export const decodePolyline = (encoded) => {
             const delta = result & 1 ? ~(result >> 1) : result >> 1;
             if (axis === 'lat') lat += delta; else lng += delta;
         }
-        points.push({ lat: lat / 1e5, lng: lng / 1e5 });
+        points.push({ lat: lat / factor, lng: lng / factor });
     }
     return points;
 };

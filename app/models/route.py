@@ -17,12 +17,19 @@ class Route(db.Model):
     optimize_waypoints = db.Column(db.Boolean(), default=True)
     stopover = db.Column(db.Boolean(), default=False)
     traveling_mode = db.Column(db.String(50), nullable=False)
+    # Points between the start and the finish, in travel order:
+    # [{"lat": 40.1, "lng": -105.2}, ...] or None for a plain A-to-B route.
+    waypoints = db.Column(db.JSON())
     # Length in metres and expected time in seconds (the browser formats them
-    # as km/mi and h:mm). duration_s is filled from Google Directions (A28).
+    # as km/mi and h:mm), filled from the Directions lookup when it succeeds.
     distance_m = db.Column(db.Float(), nullable=False)
     duration_s = db.Column(db.Integer())
-    # Google's encoded polyline of the real path (A28); None = not computed.
+    # Encoded polyline of the real path (see app/services/directions.py);
+    # None = not computed (drawn as straight lines between the points).
     encoded_polyline = db.Column(db.Text())
+    # Decimal places used to encode it: 6 for Mapbox "polyline6" paths, 5 for
+    # paths stored before the move to Mapbox.
+    polyline_precision = db.Column(db.SmallInteger(), nullable=False, default=6, server_default='6')
     created_at = db.Column(db.DateTime, default=utcnow, server_default=db.func.now(), index=True)
     updated_at = db.Column(
         db.DateTime, default=utcnow, onupdate=utcnow, server_default=db.func.now())
@@ -61,6 +68,7 @@ class Route(db.Model):
             'imageUrl': self.image_url,
             'startingPoint': {'lat': self.start_lat, 'lng': self.start_lng},
             'endingPoint': {'lat': self.end_lat, 'lng': self.end_lng},
+            'waypoints': self.waypoints or [],
             'travelMode': self.traveling_mode,
             'distanceM': self.distance_m,
             'durationS': self.duration_s,
@@ -72,4 +80,5 @@ class Route(db.Model):
         if polyline:
             # Only the pages that draw the route need it; the home map list leaves it out.
             data['polyline'] = self.encoded_polyline
+            data['polylinePrecision'] = self.polyline_precision
         return data

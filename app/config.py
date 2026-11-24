@@ -158,9 +158,10 @@ class Config:
         self.SECRET_KEY = os.environ.get('SECRET_KEY')
         self.SQLALCHEMY_DATABASE_URI = get_database_url()
 
-        # Google Maps *server* key for the Directions API. Optional: without
-        # it routes are saved without a stored polyline. Never sent to the browser.
-        self.GOOGLE_MAPS_SERVER_KEY = os.environ.get('GOOGLE_MAPS_SERVER_KEY')
+        # Mapbox *secret* token (sk.…) for the Directions API, used only by
+        # the server (route paths and the live preview). Optional: without it
+        # routes are saved without a stored path. Never sent to the browser.
+        self.MAPBOX_SERVER_TOKEN = os.environ.get('MAPBOX_SERVER_TOKEN') or None
 
         # /api/docs lists every route; on by default except in production.
         self.ENABLE_API_DOCS = _env_flag('ENABLE_API_DOCS', not self.IS_PRODUCTION)
@@ -220,7 +221,7 @@ class TestingConfig(Config):
         self.SQLALCHEMY_DATABASE_URI = normalize_db_url(
             os.environ.get('TEST_DATABASE_URL', 'sqlite://'))
         # Never call real map services from tests.
-        self.GOOGLE_MAPS_SERVER_KEY = None
+        self.MAPBOX_SERVER_TOKEN = None
 
 
 class ProductionConfig(Config):

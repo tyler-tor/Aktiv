@@ -58,7 +58,7 @@ function RouteDisplay() {
     }, [dispatch, routeId])
 
     // The path comes from the server (A28): decode it once per route.
-    const path = useMemo(() => decodePolyline(route?.polyline), [route?.polyline])
+    const path = useMemo(() => decodePolyline(route?.polyline, route?.polylinePrecision), [route?.polyline, route?.polylinePrecision])
 
     // Only routes saved without a stored path ask Google (once) from the browser.
     const needsFallback = !!route && path.length < 2
@@ -123,7 +123,7 @@ function RouteDisplay() {
                                 <MapMarker position={current.startingPoint} variant='start' title='Start' />
                                 <MapMarker position={current.endingPoint} variant='end' title='Finish' />
                             </GoogleMap>
-                            : <RouteSketch polyline={current.polyline} start={current.startingPoint} end={current.endingPoint} title={current.title} />}
+                            : <RouteSketch polyline={current.polyline} precision={current.polylinePrecision} start={current.startingPoint} end={current.endingPoint} title={current.title} />}
                     </div>
                     <p className='detail__desc'>{current.description}</p>
                 </div>

@@ -10,14 +10,14 @@ const HEIGHT = 270;
 // filled dot at the start and a ring at the finish. It is plain SVG built from
 // data we already have, so it needs no Google request, no key and no network:
 // the activity feed can show dozens of these instantly.
-function RouteSketch({ polyline, start, end, title, kind = 'route' }) {
+function RouteSketch({ polyline, precision, start, end, title, kind = 'route' }) {
     const { path, from, to, approximate } = useMemo(() => {
-        const decoded = decodePolyline(polyline);
+        const decoded = decodePolyline(polyline, precision);
         const approximate = decoded.length < 2;
         const points = approximate ? [start, end].filter(Boolean) : decoded;
         const projected = projectPoints(points, WIDTH, HEIGHT);
         return { path: projected.path, from: projected.start, to: projected.end, approximate };
-    }, [polyline, start, end]);
+    }, [polyline, precision, start, end]);
 
     return (
         <svg className={`route-sketch route-sketch--${kind}`} viewBox={`0 0 ${WIDTH} ${HEIGHT}`}

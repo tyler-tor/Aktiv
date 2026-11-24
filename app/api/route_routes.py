@@ -5,7 +5,7 @@ from app.models import Comment, Route, db
 from ..forms.route_form import CreateRouteForm
 from ..forms.comment_form import CreateCommentForm
 from .pagination import PaginationError, get_limit, paginate
-from ..services.directions import apply_directions
+from ..services.directions import PointsError, apply_directions, parse_points
 
 route_routes = Blueprint('routes', __name__)
 
@@ -23,6 +23,28 @@ def validation_errors_to_error_messages(validation_errors):
 
 def route_not_found():
     return {'errors': ['Route not found']}, 404
+
+
+_NOT_SENT = object()
+
+
+def read_waypoints(default=None):
+    """
+    The optional "waypoints" list from the JSON body (points between start
+    and finish) as [{"lat", "lng"}] for the JSON column: `default` when the
+    key is not in the body, None when it is empty or null. Raises PointsError
+    for anything malformed. At most 23, so start + waypoints + finish fit in
+    one Directions request (25 points).
+    """
+    body = request.get_json(silent=True) or {}
+    if 'waypoints' not in body:
+        return default
+    raw = body['waypoints']
+    if not raw:
+        return None
+    if isinstance(raw, list) and len(raw) > 23:
+        raise PointsError('at most 23 waypoints are allowed')
+    return [{'lat': lat, 'lng': lng} for lat, lng in parse_points(raw, min_points=1)]
 
 
 # get all routes
@@ -56,6 +78,10 @@ def add_route():
     Creates a route owned by the current user and returns it
     """
     form = CreateRouteForm()
+    try:
+        waypoints = read_waypoints()
+    except PointsError as error:
+        return {'errors': [f'waypoints : {error}']}, 400
 
     if form.validate_on_submit():
         route = Route(
@@ -69,9 +95,10 @@ def add_route():
             end_lng=form.data['end_lng'],
             distance_m=form.data['distance_m'],
             duration_s=form.data['duration_s'],
-            traveling_mode=form.data['traveling_mode']
+            traveling_mode=form.data['traveling_mode'],
+            waypoints=waypoints,
         )
-        # Real path, distance and time from Google (when a server key is set)
+        # Real path, distance and time from Mapbox (when a server token is set)
         apply_directions(route)
         db.session.add(route)
         db.session.commit()
@@ -108,13 +135,23 @@ def update_route(id):
     if route.user_id != current_user.id:
         return {'errors': ['You can only edit your own routes']}, 403
     form = CreateRouteForm()
+    try:
+        # Not sent = keep the route's current waypoints.
+        waypoints = read_waypoints(default=_NOT_SENT)
+    except PointsError as error:
+        return {'errors': [f'waypoints : {error}']}, 400
     if form.validate_on_submit():
+        def shape():
+            return (route.start_lat, route.start_lng, route.end_lat, route.end_lng,
+                    route.traveling_mode, route.waypoints or None)
+        before = shape()
         # duration_s is optional: leave the stored one alone when it is not sent
-        moved = (route.start_lat, route.start_lng, route.end_lat, route.end_lng, route.traveling_mode)
         route.set_kwargs(**{field: form.data[field] for field in Route.EDITABLE_FIELDS
                             if not (field == 'duration_s' and form.data[field] is None)})
-        if moved != (route.start_lat, route.start_lng, route.end_lat, route.end_lng, route.traveling_mode):
-            # Points or travel mode changed: the stored path is stale, ask Google again
+        if waypoints is not _NOT_SENT:
+            route.waypoints = waypoints
+        if before != shape():
+            # Points or travel mode changed: the stored path is stale, ask Mapbox again
             apply_directions(route)
         db.session.commit()
         return route.to_dict()
