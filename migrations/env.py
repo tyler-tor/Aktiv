@@ -3,15 +3,14 @@ from __future__ import with_statement
 import logging
 from logging.config import fileConfig
 
-from sqlalchemy import engine_from_config, text
+from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 
 from alembic import context
 
-import os
-environment = (os.getenv("APP_ENV") or os.getenv("FLASK_ENV") or "development").lower()
-SCHEMA = os.environ.get("SCHEMA")
-
+# Every table lives in the database's default schema ("public" on Postgres).
+# The app has its own database on the shared RDS instance, so it no longer
+# needs a per-app schema.
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -87,17 +86,8 @@ def run_migrations_online():
             process_revision_directives=process_revision_directives,
             **current_app.extensions['migrate'].configure_args
         )
-        # Create a schema (only in production)
-        if environment == "production":
-            connection.execute(text(f"CREATE SCHEMA IF NOT EXISTS {SCHEMA}"))
-            # SQLAlchemy 2.0 starts a transaction on the first execute();
-            # commit it so Alembic opens (and commits) its own transaction below.
-            connection.commit()
 
-        # Set search path to your schema (only in production)
         with context.begin_transaction():
-            if environment == "production":
-                context.execute(f"SET search_path TO {SCHEMA}")
             context.run_migrations()
 
 if context.is_offline_mode():

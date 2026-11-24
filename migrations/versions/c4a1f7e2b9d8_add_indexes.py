@@ -12,9 +12,6 @@ Create Date: 2026-11-24 09:00:00
 """
 from alembic import op
 
-import os
-environment = (os.getenv("APP_ENV") or os.getenv("FLASK_ENV") or "development").lower()
-SCHEMA = os.environ.get("SCHEMA")
 
 # revision identifiers, used by Alembic.
 revision = 'c4a1f7e2b9d8'
@@ -22,7 +19,6 @@ down_revision = 'b7c1e9a4d2f3'
 branch_labels = None
 depends_on = None
 
-schema = SCHEMA if environment == "production" else None
 
 # (table, column) pairs; the index name matches what SQLAlchemy generates for
 # `index=True` on the model column, so the models and the database agree.
@@ -40,9 +36,9 @@ INDEXES = [
 
 def upgrade():
     for table, column in INDEXES:
-        op.create_index(op.f(f'ix_{table}_{column}'), table, [column], unique=False, schema=schema)
+        op.create_index(op.f(f'ix_{table}_{column}'), table, [column], unique=False)
 
 
 def downgrade():
     for table, column in reversed(INDEXES):
-        op.drop_index(op.f(f'ix_{table}_{column}'), table_name=table, schema=schema)
+        op.drop_index(op.f(f'ix_{table}_{column}'), table_name=table)

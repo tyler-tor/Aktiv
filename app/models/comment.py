@@ -1,16 +1,13 @@
-from .db import db, environment, SCHEMA, add_prefix_for_prod, utcnow, iso
+from .db import db, utcnow, iso
 
 
 class Comment(db.Model):
     __tablename__ = 'comments'
 
-    if environment == "production":
-        __table_args__ = {'schema': SCHEMA}
-
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey(add_prefix_for_prod("users.id")), nullable=False, index=True)
-    route_id = db.Column(db.Integer, db.ForeignKey(add_prefix_for_prod('routes.id')), index=True)
-    workout_id = db.Column(db.Integer, db.ForeignKey(add_prefix_for_prod('workouts.id')), index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+    route_id = db.Column(db.Integer, db.ForeignKey('routes.id'), index=True)
+    workout_id = db.Column(db.Integer, db.ForeignKey('workouts.id'), index=True)
     body = db.Column(db.String(255), nullable=False)
     created_at = db.Column(db.DateTime, default=utcnow, server_default=db.func.now())
     updated_at = db.Column(

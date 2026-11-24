@@ -14,14 +14,11 @@ Revision ID: f7a0d5c8e3b4
 Revises: e6f9c4b7d2a3
 Create Date: 2026-11-24 12:00:00
 """
-import os
 import re
 
 from alembic import op
 import sqlalchemy as sa
 
-environment = (os.getenv("APP_ENV") or os.getenv("FLASK_ENV") or "development").lower()
-SCHEMA = os.environ.get("SCHEMA")
 
 # revision identifiers, used by Alembic.
 revision = 'f7a0d5c8e3b4'
@@ -29,7 +26,6 @@ down_revision = 'e6f9c4b7d2a3'
 branch_labels = None
 depends_on = None
 
-schema = SCHEMA if environment == "production" else None
 
 DEFAULT_AVATAR = '/images/default-avatar.svg'
 OLD_BUCKET = 'capstone-strava-clone-aktiv.s3.us-west-2.amazonaws.com'
@@ -58,7 +54,7 @@ def new_url(old):
 
 def _convert(table_name, column_name, empty_means_default):
     bind = op.get_bind()
-    table = sa.table(table_name, sa.column('id', sa.Integer), sa.column(column_name, sa.String), schema=schema)
+    table = sa.table(table_name, sa.column('id', sa.Integer), sa.column(column_name, sa.String))
     column = table.c[column_name]
     for row in bind.execute(sa.select(table.c.id, column)).all():
         old = row[1]

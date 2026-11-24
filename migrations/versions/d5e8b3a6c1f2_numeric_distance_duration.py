@@ -14,14 +14,11 @@ Revision ID: d5e8b3a6c1f2
 Revises: c4a1f7e2b9d8
 Create Date: 2026-11-24 10:00:00
 """
-import os
 import re
 
 from alembic import op
 import sqlalchemy as sa
 
-environment = (os.getenv("APP_ENV") or os.getenv("FLASK_ENV") or "development").lower()
-SCHEMA = os.environ.get("SCHEMA")
 
 # revision identifiers, used by Alembic.
 revision = 'd5e8b3a6c1f2'
@@ -29,8 +26,6 @@ down_revision = 'c4a1f7e2b9d8'
 branch_labels = None
 depends_on = None
 
-schema = SCHEMA if environment == "production" else None
-prefix = f"{SCHEMA}." if schema else ""
 
 _NUMBER = r'(\d[\d,]*(?:\.\d+)?|\.\d+)'
 _UNITS_M = {
@@ -90,17 +85,17 @@ def _table(name):
     return sa.table(
         name, sa.column('id', sa.Integer), sa.column('distance', sa.String),
         sa.column('total_time', sa.String), sa.column('distance_m', sa.Float),
-        sa.column('duration_s', sa.Integer), schema=schema)
+        sa.column('duration_s', sa.Integer))
 
 
 def upgrade():
     bind = op.get_bind()
 
     # 1. add the numeric columns as nullable
-    with op.batch_alter_table('routes', schema=schema) as batch_op:
+    with op.batch_alter_table('routes') as batch_op:
         batch_op.add_column(sa.Column('distance_m', sa.Float(), nullable=True))
         batch_op.add_column(sa.Column('duration_s', sa.Integer(), nullable=True))
-    with op.batch_alter_table('workouts', schema=schema) as batch_op:
+    with op.batch_alter_table('workouts') as batch_op:
         batch_op.add_column(sa.Column('distance_m', sa.Float(), nullable=True))
         batch_op.add_column(sa.Column('duration_s', sa.Integer(), nullable=True))
 
@@ -116,10 +111,10 @@ def upgrade():
                              duration_s=parse_duration_s(row.total_time)))
 
     # 3. NOT NULL where the model says so, then drop the text columns
-    with op.batch_alter_table('routes', schema=schema) as batch_op:
+    with op.batch_alter_table('routes') as batch_op:
         batch_op.alter_column('distance_m', existing_type=sa.Float(), nullable=False)
         batch_op.drop_column('distance')
-    with op.batch_alter_table('workouts', schema=schema) as batch_op:
+    with op.batch_alter_table('workouts') as batch_op:
         batch_op.alter_column('distance_m', existing_type=sa.Float(), nullable=False)
         batch_op.alter_column('duration_s', existing_type=sa.Integer(), nullable=False)
         batch_op.drop_column('distance')
@@ -129,9 +124,9 @@ def upgrade():
 def downgrade():
     bind = op.get_bind()
 
-    with op.batch_alter_table('routes', schema=schema) as batch_op:
+    with op.batch_alter_table('routes') as batch_op:
         batch_op.add_column(sa.Column('distance', sa.String(length=500), nullable=True))
-    with op.batch_alter_table('workouts', schema=schema) as batch_op:
+    with op.batch_alter_table('workouts') as batch_op:
         batch_op.add_column(sa.Column('distance', sa.String(length=500), nullable=True))
         batch_op.add_column(sa.Column('total_time', sa.String(length=100), nullable=True))
 
@@ -145,10 +140,10 @@ def downgrade():
                      .values(distance=format_distance(row.distance_m),
                              total_time=format_duration(row.duration_s)))
 
-    with op.batch_alter_table('routes', schema=schema) as batch_op:
+    with op.batch_alter_table('routes') as batch_op:
         batch_op.drop_column('distance_m')
         batch_op.drop_column('duration_s')
-    with op.batch_alter_table('workouts', schema=schema) as batch_op:
+    with op.batch_alter_table('workouts') as batch_op:
         batch_op.alter_column('total_time', existing_type=sa.String(length=100), nullable=False)
         batch_op.drop_column('distance_m')
         batch_op.drop_column('duration_s')

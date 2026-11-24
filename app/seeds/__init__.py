@@ -1,10 +1,11 @@
 import click
+from flask import current_app
 from flask.cli import AppGroup
 from sqlalchemy import delete, select
 
 from app.models import db, User, Route, Workout, Comment
 from app.models.user import follows
-from app.models.db import environment
+
 from .users import seed_users
 from .routes import seed_routes
 from .workouts import seed_workouts
@@ -33,7 +34,7 @@ def delete_all_data():
 
 
 def refuse_in_production(action):
-    if environment == 'production':
+    if current_app.config['IS_PRODUCTION']:
         raise click.ClickException(
             f'{action} deletes all data and is disabled in production '
             '(APP_ENV=production). Run it only against a local database.')

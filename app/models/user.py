@@ -1,4 +1,4 @@
-from .db import db, environment, SCHEMA, add_prefix_for_prod, utcnow, iso
+from .db import db, utcnow, iso
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import UserMixin
 
@@ -7,10 +7,10 @@ from flask_login import UserMixin
 # deleting a user deletes their rows here (ON DELETE CASCADE).
 follows = db.Table('follows',
     db.Column('follower_id', db.Integer,
-              db.ForeignKey(add_prefix_for_prod('users.id'), ondelete='CASCADE'),
+              db.ForeignKey('users.id', ondelete='CASCADE'),
               primary_key=True),
     db.Column('followed_id', db.Integer,
-              db.ForeignKey(add_prefix_for_prod('users.id'), ondelete='CASCADE'),
+              db.ForeignKey('users.id', ondelete='CASCADE'),
               primary_key=True, index=True)
 )
 
@@ -18,14 +18,8 @@ follows = db.Table('follows',
 # from a third-party church website.
 DEFAULT_AVATAR = '/images/default-avatar.svg'
 
-if environment == "production":
-    follows.schema = SCHEMA
-
 class User(db.Model, UserMixin):
     __tablename__ = 'users'
-
-    if environment == "production":
-        __table_args__ = {'schema': SCHEMA}
 
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(40), nullable=False, unique=True)

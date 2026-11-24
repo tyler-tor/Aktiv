@@ -8,9 +8,6 @@ Create Date: 2022-11-28 19:13:55.049138
 from alembic import op
 import sqlalchemy as sa
 
-import os
-environment = (os.getenv("APP_ENV") or os.getenv("FLASK_ENV") or "development").lower()
-SCHEMA = os.environ.get("SCHEMA")
 # revision identifiers, used by Alembic.
 revision = '0a0f8863271d'
 down_revision = None
@@ -90,12 +87,6 @@ def upgrade():
     sa.ForeignKeyConstraint(['workout_id'], ['workouts.id'], ),
     sa.PrimaryKeyConstraint('id')
     )
-    if environment == "production":
-        op.execute(f"ALTER TABLE users SET SCHEMA {SCHEMA};")
-        op.execute(f"ALTER TABLE follows SET SCHEMA {SCHEMA};")
-        op.execute(f"ALTER TABLE routes SET SCHEMA {SCHEMA};")
-        op.execute(f"ALTER TABLE workouts SET SCHEMA {SCHEMA};")
-        op.execute(f"ALTER TABLE comments SET SCHEMA {SCHEMA};")
     # ### end Alembic commands ###
 
 
