@@ -3,23 +3,15 @@ import { useSelector, useDispatch } from 'react-redux'
 import { useNavigate } from 'react-router';
 import { addRoute } from '../../store/routes'
 import ImageUploadComponent from '../ImageUploadComponenet';
-import { GoogleMap } from '@react-google-maps/api';
-import MapMarker from '../ui/MapMarker';
-import { GOOGLE_MAPS_MAP_ID } from '../../config';
-import { useDistanceMatrix } from '../../hooks/useDirections';
-import { useGoogleMaps } from '../../context/GoogleMaps';
+import BaseMap from '../Map/BaseMap';
+import { straightLineM } from '../../utils/geo';
 import { useUnits } from '../../context/Units'
 import { formatDuration } from '../../utils/format'
 import { useToast } from '../../context/Toast'
 import usePageTitle from '../../hooks/usePageTitle'
 import '../ui/Forms.css'
 
-const center = {
-  lat: 37.090240,
-  lng: -95.712891
-};
-
-const MAP_OPTIONS = { mapId: GOOGLE_MAPS_MAP_ID, streetViewControl: false, mapTypeControl: false };
+const INITIAL_VIEW = { latitude: 37.090240, longitude: -95.712891, zoom: 3.2 };
 
 function NewRoute() {
   const currUser = useSelector(state => state.session.user)
@@ -38,12 +30,10 @@ function NewRoute() {
   const [description, setDescription] = useState('')
   const [url, setUrl] = useState('');
   const [travelingMode, setTravelingMode] = useState('')
-  // Google's Distance Matrix answer (metres and seconds), requested once per change of points/mode
-  const matrix = useDistanceMatrix(start, end, travelingMode)
+  // Straight-line estimate; the server replaces it with the routed distance and time when it saves.
+  const matrix = start && end ? { distanceM: straightLineM([start, end]), durationS: null } : null
   const distance = matrix ? matrix.distanceM : null
-  const duration = matrix ? matrix.durationS : null
-
-  const { isLoaded } = useGoogleMaps();
+  const duration = null
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -88,10 +78,10 @@ function NewRoute() {
 
   const handleMarkerSet = (e) => {
     if (allowStart === true) {
-      setStart({ lat: e.latLng.lat(), lng: e.latLng.lng() })
+      setStart({ lat: e.lngLat.lat, lng: e.lngLat.lng })
     }
     if (allowEnd === true) {
-      setEnd({ lat: e.latLng.lat(), lng: e.latLng.lng() })
+      setEnd({ lat: e.lngLat.lat, lng: e.lngLat.lng })
     }
   }
 
@@ -120,23 +110,17 @@ function NewRoute() {
           </div>
           <p className='field-hint' role='status'>{hint}</p>
           <div className='media'>
-            {isLoaded ?
-              <GoogleMap
-                zoom={4}
-                center={center}
-                mapContainerClassName='new__map'
-                options={MAP_OPTIONS}
-                onClick={(e) => handleMarkerSet(e)}
-              >
-                {start && <MapMarker position={start} variant='start' draggable title='Start (drag to move)' onDragEnd={setStart} />}
-                {end && <MapMarker position={end} variant='end' draggable title='Finish (drag to move)' onDragEnd={setEnd} />}
-              </GoogleMap>
-              : <div className='skeleton new__map' role='status'>Loading map...</div>
-            }
+            <BaseMap
+              initialViewState={INITIAL_VIEW}
+              className='new__map'
+              label='Route map: click to place the selected point'
+              cursor={placing ? 'crosshair' : undefined}
+              onClick={handleMarkerSet}
+            />
           </div>
           {matrix && (
             <p className='new__result'>
-              <strong>{fmtDistance(matrix.distanceM)}</strong> in about <strong>{formatDuration(matrix.durationS)}</strong>
+              About <strong>{fmtDistance(matrix.distanceM)}</strong> in a straight line{matrix.durationS ? <> (about <strong>{formatDuration(matrix.durationS)}</strong>)</> : null}
             </p>
           )}
         </section>

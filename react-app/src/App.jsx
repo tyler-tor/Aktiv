@@ -11,7 +11,8 @@ import ErrorBoundary from './components/ErrorBoundary';
 import { authenticate } from './store/session';
 
 // Pages are loaded on demand (one JavaScript file each), so the first visit only
-// downloads the page it needs; the Google Maps code ends up only in the map pages' files.
+// downloads the page it needs; the map code (react-map-gl, and mapbox-gl as its own
+// file) is only downloaded when a page shows a map.
 const ActivityFeed = lazy(() => import('./components/ActivityFeed/ActivityFeed'));
 const HomePage = lazy(() => import('./components/HomePage/HomePage'));
 const Routes = lazy(() => import('./components/UserRoutes/Routes'));

@@ -1,0 +1,10 @@
+/* Size comes from the className the page passes (e.g. .detail__map). */
+.base-map { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.base-map .mapboxgl-canvas:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.base-map .mapboxgl-ctrl-group button:focus-visible { outline: 3px solid var(--focus); }
+
+/* Placeholder when there is no token (or Mapbox rejected it). */
+.base-map--unavailable { display: grid; place-items: center; align-content: center; gap: var(--s-3);
+  background: var(--sketch-bg); color: var(--text); padding: var(--s-4); text-align: center; }
+.base-map--unavailable > svg { width: 100%; height: auto; max-height: 75%; border-radius: var(--r-md); }
+.base-map__notice { margin: 0; max-width: 34rem; font-size: var(--text-sm); color: var(--text-muted); }

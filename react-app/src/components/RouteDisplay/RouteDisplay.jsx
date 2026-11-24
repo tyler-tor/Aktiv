@@ -1,8 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { GoogleMap, Polyline, DirectionsRenderer } from '@react-google-maps/api';
-import MapMarker from '../ui/MapMarker';
-import { GOOGLE_MAPS_MAP_ID } from '../../config';
-import { useGoogleMaps } from '../../context/GoogleMaps';
+import BaseMap from '../Map/BaseMap';
 import { useParams } from 'react-router';
 import { useSelector, useDispatch } from 'react-redux';
 import { getCurrentRoute } from '../../store/routes';
@@ -16,28 +13,17 @@ import MapAdjustment from '../MapAdjustment/MapAdjustment';
 import { useUnits } from '../../context/Units';
 import { activityLabel, formatDate, formatDuration } from '../../utils/format';
 import { decodePolyline } from '../../utils/polyline';
-import { useFallbackDirections } from '../../hooks/useDirections';
-import { MAP_COLORS } from '../../theme';
+import { boundsOf } from '../../utils/geo';
 import '../ui/Detail.css';
-
-const DefaultCenter = {
-    lat: 47.649133,
-    lng: -117.420902
-};
-
-const MAP_OPTIONS = { mapId: GOOGLE_MAPS_MAP_ID, streetViewControl: false, mapTypeControl: false, fullscreenControl: true };
-const POLYLINE_OPTIONS = { strokeColor: MAP_COLORS.route, strokeWeight: 5, strokeOpacity: 0.95 };
 
 
 function RouteDisplay() {
     const { routeId } = useParams();
     const route = useSelector(state => state.routes.currentRoute)
     const currUser = useSelector(state => state.session.user)
-    const [map, setMap] = useState(null)
     const [status, setStatus] = useState('loading')
     const dispatch = useDispatch()
     const { distance } = useUnits();
-    const { isLoaded } = useGoogleMaps();
     usePageTitle(route && String(route.id) === String(routeId) ? route.title : 'Route');
 
     // Load this one route (it used to reload every route again after every
@@ -60,18 +46,12 @@ function RouteDisplay() {
     // The path comes from the server (A28): decode it once per route.
     const path = useMemo(() => decodePolyline(route?.polyline, route?.polylinePrecision), [route?.polyline, route?.polylinePrecision])
 
-    // Only routes saved without a stored path ask Google (once) from the browser.
-    const needsFallback = !!route && path.length < 2
-    const fallback = useFallbackDirections(route?.startingPoint, route?.endingPoint, route?.travelMode, needsFallback)
-
-    // Zoom the map to the route whenever it (or the map) changes.
-    useEffect(() => {
-        if (!map || !route || !window.google) return
-        const bounds = new window.google.maps.LatLngBounds()
+    // The map opens already framed around the route (start, finish and the path).
+    const initialView = useMemo(() => {
+        if (!route?.startingPoint) return undefined
         const points = path.length >= 2 ? path : [route.startingPoint, route.endingPoint]
-        points.forEach(point => bounds.extend(point))
-        map.fitBounds(bounds, 48)
-    }, [map, route, path])
+        return { bounds: boundsOf(points), fitBoundsOptions: { padding: 48 } }
+    }, [route?.startingPoint, route?.endingPoint, path])
 
     const current = route && String(route.id) === String(routeId) && route.ownerInfo ? route : null
 
@@ -109,21 +89,13 @@ function RouteDisplay() {
             <div className='detail__grid'>
                 <div className='detail__main'>
                     <div className='media'>
-                        {isLoaded
-                            ? <GoogleMap
-                                zoom={10}
-                                center={current.startingPoint || DefaultCenter}
-                                mapContainerClassName='detail__map'
-                                options={MAP_OPTIONS}
-                                onLoad={setMap}
-                                onUnmount={() => setMap(null)}
-                            >
-                                {path.length >= 2 && <Polyline path={path} options={POLYLINE_OPTIONS} />}
-                                {fallback && <DirectionsRenderer options={{ directions: fallback, suppressMarkers: true }} />}
-                                <MapMarker position={current.startingPoint} variant='start' title='Start' />
-                                <MapMarker position={current.endingPoint} variant='end' title='Finish' />
-                            </GoogleMap>
-                            : <RouteSketch polyline={current.polyline} precision={current.polylinePrecision} start={current.startingPoint} end={current.endingPoint} title={current.title} />}
+                        <BaseMap
+                            key={current.id}
+                            initialViewState={initialView}
+                            className='detail__map'
+                            label={`Map of the route ${current.title}`}
+                            fallback={<RouteSketch polyline={current.polyline} precision={current.polylinePrecision} start={current.startingPoint} end={current.endingPoint} title={current.title} />}
+                        />
                     </div>
                     <p className='detail__desc'>{current.description}</p>
                 </div>

@@ -20,5 +20,9 @@ export default defineConfig({
     // production (static_folder in app/__init__.py) or which can be
     // uploaded to S3/CloudFront later.
     outDir: 'dist',
+    // mapbox-gl is one ~1.9 MB file (about 530 KB gzipped). It is only
+    // downloaded by pages that show a map (react-map-gl imports it
+    // dynamically), so the size warning for it is expected.
+    chunkSizeWarningLimit: 2000,
   },
 });

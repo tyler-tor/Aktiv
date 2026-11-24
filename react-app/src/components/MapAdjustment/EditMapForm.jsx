@@ -1,38 +1,28 @@
 import React, { useState, useEffect } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { updateRoute } from '../../store/routes';
-import { GoogleMap } from '@react-google-maps/api';
-import MapMarker from '../ui/MapMarker';
-import { GOOGLE_MAPS_MAP_ID } from '../../config';
-import { useDistanceMatrix } from '../../hooks/useDirections';
+import BaseMap from '../Map/BaseMap';
 import { useToast } from '../../context/Toast';
-import { useGoogleMaps } from '../../context/GoogleMaps';
-
-
-const MAP_OPTIONS = { mapId: GOOGLE_MAPS_MAP_ID, streetViewControl: false, mapTypeControl: false };
+import { boundsOf } from '../../utils/geo';
 
 function EditMapForm({ route, onClose }) {
     const currUser = useSelector(state => state.session.user)
     const dispatch = useDispatch()
     const toast = useToast()
-    const [start, setStart] = useState({ ...route?.startingPoint })
-    const [end, setEnd] = useState({ ...route?.endingPoint })
+    const [start] = useState({ ...route?.startingPoint })
+    const [end] = useState({ ...route?.endingPoint })
     const [errors, setErrors] = useState([]);
     const [saving, setSaving] = useState(false);
     const [title, setTitle] = useState(route?.title)
     const [description, setDescription] = useState(route?.description)
     const [travelingMode, setTravelingMode] = useState(route?.travelMode)
-    // metres / seconds; recalculated by Google's Distance Matrix only when the points or mode change
-    const matrix = useDistanceMatrix(start, end, travelingMode)
-    const distance = matrix ? matrix.distanceM : route?.distanceM
-    const duration = matrix ? matrix.durationS : route?.durationS
+    // metres / seconds as stored; the server recomputes them when the points or mode change
+    const distance = route?.distanceM
+    const duration = route?.durationS
 
-    const { isLoaded } = useGoogleMaps();
-
-    const center = {
-        lat: (route?.startingPoint.lat + route?.endingPoint.lat) / 2,
-        lng: (route?.startingPoint.lng + route?.endingPoint.lng) / 2
-    };
+    const initialView = route
+        ? { bounds: boundsOf([route.startingPoint, route.endingPoint]), fitBoundsOptions: { padding: 40 } }
+        : undefined
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -76,12 +66,7 @@ function EditMapForm({ route, onClose }) {
             <h2 className='dialog__title'>Edit route</h2>
             <p className='dialog__text'>Drag the pins to change the start or finish.</p>
             <div className='edit-map'>
-                {isLoaded
-                    ? <GoogleMap zoom={6} center={center} mapContainerClassName='edit-map__map' options={MAP_OPTIONS}>
-                        <MapMarker position={start} variant='start' draggable title='Start (drag to move)' onDragEnd={setStart} />
-                        <MapMarker position={end} variant='end' draggable title='Finish (drag to move)' onDragEnd={setEnd} />
-                    </GoogleMap>
-                    : <div className='skeleton edit-map__map' role='status'>Loading map...</div>}
+                <BaseMap initialViewState={initialView} className='edit-map__map' label='Route map' />
             </div>
             <form className='form' onSubmit={handleSubmit}>
                 <div className='form-errors' role='alert'>
