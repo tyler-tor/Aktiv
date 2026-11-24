@@ -1,0 +1,11 @@
+/* Demo account banner under the top bar. Contrast (WCAG 2.2 AA):
+   light: text #14103F on #E4E1FF 14.1:1, icon #3B2FD9 6.4:1;
+   dark:  text #EEEDFF on #201C5A 13.2:1, icon #8C84FF 5.0:1. */
+.demo-notice { background: var(--accent-soft); color: var(--text); border-bottom: 1px solid var(--border); }
+.demo-notice__inner { max-width: var(--page-w); margin: 0 auto; padding: var(--s-1) var(--s-4);
+  display: flex; align-items: center; gap: var(--s-3); font-size: var(--text-sm); }
+.demo-notice__inner p { flex: 1; margin: 0; padding: var(--s-2) 0; }
+.demo-notice__icon { flex: none; width: 1.25rem; height: 1.25rem; color: var(--accent); }
+.demo-notice__close { flex: none; color: var(--text); }
+.demo-notice__close:hover { background: var(--surface); }
+.demo-notice__close svg { width: 1.25rem; height: 1.25rem; }

@@ -8,6 +8,7 @@ import ProtectedRoute from './components/auth/ProtectedRoute';
 import NotFound from './components/NotFound';
 import RouteFocus from './components/RouteFocus';
 import ErrorBoundary from './components/ErrorBoundary';
+import DemoNotice from './components/ui/DemoNotice';
 import { authenticate } from './store/session';
 
 // Pages are loaded on demand (one JavaScript file each), so the first visit only
@@ -53,6 +54,7 @@ function App() {
     <BrowserRouter>
       <a href='#main' className='skip-link'>Skip to content</a>
       <NavBar />
+      {user?.isDemo && <DemoNotice />}
       <RouteFocus />
       <main id='main' tabIndex={-1} className='app-main'>
       <ErrorBoundary>

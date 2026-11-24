@@ -32,6 +32,8 @@ def session_payload(user):
     in SQL instead of loading and serializing every user in Python).
     """
     data = user.to_dict(private=True)
+    # isDemo: the frontend shows the "demo data resets nightly" notice.
+    data['isDemo'] = user.is_demo
     friend_ids = [friend['id'] for friend in data['friends']]
     non_friends = db.session.scalars(
         db.select(User)
