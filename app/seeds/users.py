@@ -1,4 +1,25 @@
+import secrets
+
+from flask import current_app
+
 from app.models import db, User
+
+DEMO_EMAIL = 'demo@aa.io'
+DEMO_PASSWORD = 'password'
+
+
+def seed_password():
+    """
+    Password for the seeded users other than the demo account.
+
+    Locally every seed user keeps "password" (handy for testing). In
+    production they get a long random password nobody knows: their emails are
+    in the public repo, so "password" would let anyone log in as them. The
+    demo account keeps its public password; that is its purpose.
+    """
+    if current_app.config.get('IS_PRODUCTION'):
+        return secrets.token_urlsafe(24)
+    return DEMO_PASSWORD
 
 
 def seed_users():
@@ -8,19 +29,19 @@ def seed_users():
     refer to them by position (users[0] = demo) instead of hard-coding ids.
     """
     demo = User(
-        username='Demouser', email='demo@aa.io', password='password', first_name='Demo', last_name='user',
+        username='Demouser', email=DEMO_EMAIL, password=DEMO_PASSWORD, first_name='Demo', last_name='user',
         profile_picture='/images/seed/profile/demo.svg')
     marnie = User(
-        username='marnie', email='marnie@aa.io', password='password', first_name='Marnie', last_name='Doe',
+        username='marnie', email='marnie@aa.io', password=seed_password(), first_name='Marnie', last_name='Doe',
         profile_picture='/images/seed/profile/marnie.svg')
     bobbie = User(
-        username='bobbie', email='bobbie@aa.io', password='password', first_name='Bobbie', last_name='Smith',
+        username='bobbie', email='bobbie@aa.io', password=seed_password(), first_name='Bobbie', last_name='Smith',
         profile_picture='/images/seed/profile/bobbie.svg')
     jimmy = User(
-        username='JimmysWorld', email='jimmy@aa.io', password='password', first_name='Jimmy', last_name='Nuetron',
+        username='JimmysWorld', email='jimmy@aa.io', password=seed_password(), first_name='Jimmy', last_name='Nuetron',
         profile_picture='/images/seed/profile/jimmy.svg')
     tammie = User(
-        username='LambdaTammie', email='tammie@aa.io', password='password', first_name='Tammie', last_name='Lambda',
+        username='LambdaTammie', email='tammie@aa.io', password=seed_password(), first_name='Tammie', last_name='Lambda',
         profile_picture='/images/seed/profile/tammie.svg')
 
 

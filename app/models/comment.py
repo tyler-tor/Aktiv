@@ -3,6 +3,13 @@ from .db import db, utcnow, iso
 
 class Comment(db.Model):
     __tablename__ = 'comments'
+    # A comment belongs to exactly one thing: a route OR a workout. The
+    # database enforces it (one of the two ids is NULL, the other is not), so
+    # no code path or manual SQL can create a comment on both or on nothing.
+    __table_args__ = (
+        db.CheckConstraint('(route_id IS NULL) <> (workout_id IS NULL)',
+                           name='ck_comments_exactly_one_target'),
+    )
 
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
