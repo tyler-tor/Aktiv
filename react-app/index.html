@@ -8,6 +8,18 @@
     <meta name="description" content="Aktiv: plan walking and cycling routes, log workouts and follow your friends." />
     <link rel="icon" href="/favicon.ico" />
     <title>Aktiv</title>
+    <script>
+      // Choose light or dark before the page is drawn, so dark mode never
+      // flashes white. "aktiv.theme" is saved by the footer switch
+      // (context/Theme.jsx); without it, follow the OS setting.
+      (function () {
+        var choice = 'system';
+        try { choice = localStorage.getItem('aktiv.theme') || 'system'; } catch (e) {}
+        var dark = choice === 'dark' ||
+          (choice !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

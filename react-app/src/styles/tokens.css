@@ -14,7 +14,7 @@
   (re-check with a script when you change a colour)
 */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   /* colour */
   --bg: #F6F6FB;
@@ -77,28 +77,30 @@
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0D0B24;
-    --surface: #17143A;
-    --surface-2: #1F1B4D;
-    --text: #EEEDFF;
-    --text-muted: #A9A6D6;
-    --border: #2D2965;
-    --border-strong: #6C67BD;
-    --accent: #8C84FF;
-    --accent-hover: #A8A2FF;
-    --accent-soft: #201C5A;
-    --on-accent: #0D0B24;
-    --focus: #B9B4FF;
-    --danger: #FF8A7D;
-    --danger-soft: #3D1A24;
-    --success: #6EDBA1;
-    --success-soft: #12342A;
-    --sketch-bg: #1F1B4D;
-    --sketch-line: #34308A;
-    --nav-bg: rgb(23 20 58 / 0.88);
-    --overlay: rgb(5 4 20 / 0.7);
-    --shadow-lift: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -12px rgb(0 0 0 / 0.6);
-  }
+/* Dark theme. <html data-theme="dark"> is set before the first paint by the
+   script in index.html (from the footer switch, or the OS setting when it's
+   on "System"), and kept up to date by context/Theme.jsx. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0D0B24;
+  --surface: #17143A;
+  --surface-2: #1F1B4D;
+  --text: #EEEDFF;
+  --text-muted: #A9A6D6;
+  --border: #2D2965;
+  --border-strong: #6C67BD;
+  --accent: #8C84FF;
+  --accent-hover: #A8A2FF;
+  --accent-soft: #201C5A;
+  --on-accent: #0D0B24;
+  --focus: #B9B4FF;
+  --danger: #FF8A7D;
+  --danger-soft: #3D1A24;
+  --success: #6EDBA1;
+  --success-soft: #12342A;
+  --sketch-bg: #1F1B4D;
+  --sketch-line: #34308A;
+  --nav-bg: rgb(23 20 58 / 0.88);
+  --overlay: rgb(5 4 20 / 0.7);
+  --shadow-lift: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -12px rgb(0 0 0 / 0.6);
 }

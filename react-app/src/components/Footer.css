@@ -5,3 +5,10 @@
 }
 .footer__text { color: var(--text-muted); font-size: var(--text-sm); margin-right: auto; }
 .footer__links { display: flex; gap: var(--s-1); }
+.footer__theme button { display: inline-flex; align-items: center; gap: var(--s-1); }
+.footer__theme svg { flex: none; }
+/* Narrow screens: icons only (the buttons keep their names for screen readers). */
+@media (max-width: 480px) {
+  .footer__theme button { padding: 0 var(--s-3); }
+  .footer__theme span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}

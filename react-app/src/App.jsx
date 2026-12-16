@@ -24,6 +24,7 @@ const WorkoutDisplay = lazy(() => import('./components/WorkoutDisplay/WorkoutDis
 const NewRoute = lazy(() => import('./components/NewMap/NewRoute'));
 const NewWorkout = lazy(() => import('./components/NewWorkout/NewWorkout'));
 const SignUpForm = lazy(() => import('./components/auth/SignUpForm'));
+const Settings = lazy(() => import('./components/Settings/Settings'));
 
 function App() {
   const [loaded, setLoaded] = useState(false);
@@ -72,6 +73,7 @@ function App() {
           <Route path='/workouts/:workoutId' element={<WorkoutDisplay />} />
           <Route path='/newRoute' element={<NewRoute />} />
           <Route path='/newWorkout' element={<NewWorkout />} />
+          <Route path='/settings' element={<Settings />} />
         </Route>
         <Route path='*' element={<NotFound />} />
       </RouterRoutes>

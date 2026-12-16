@@ -3,3 +3,4 @@ from .signup_form import SignUpForm
 from .route_form import CreateRouteForm
 from .workout_form import CreateWorkoutForm
 from .comment_form import CreateCommentForm
+from .account_form import AccountForm, ChangePasswordForm, DeleteAccountForm

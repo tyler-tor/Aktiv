@@ -1,0 +1,22 @@
+/* Account settings page: one card per section. */
+.settings { padding-block: var(--s-6) var(--s-8); display: grid; gap: var(--s-5); }
+.settings .page-title { margin-bottom: 0; }
+.settings__section { display: grid; gap: var(--s-4); }
+.settings__heading { font-size: var(--text-lg); margin: 0; }
+.settings__text { margin: 0; color: var(--text-muted); max-width: 60ch; }
+.settings__picture { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4); }
+.settings__success:empty { display: none; }
+.settings__success { margin: 0; color: var(--text); font-weight: 600; font-size: var(--text-sm); }
+.settings__danger { border-color: var(--danger); }
+
+/* Same colours as the demo banner (contrast checked there). */
+.settings__demo { display: flex; gap: var(--s-3); align-items: flex-start; margin: 0;
+  padding: var(--s-3) var(--s-4); border-radius: var(--r-lg); background: var(--accent-soft);
+  color: var(--text); font-size: var(--text-sm); }
+.settings__demo svg { flex: none; width: 1.25rem; height: 1.25rem; margin-top: 2px; color: var(--accent); }
+
+/* Read-only (demo) fields: visibly locked, text still readable. */
+.settings fieldset:disabled .input { opacity: 0.75; cursor: not-allowed; }
+
+/* Keep side-by-side inputs the same height when only one has a hint below it. */
+.settings .field-row { align-items: start; }

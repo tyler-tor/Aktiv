@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Link, NavLink, useLocation } from 'react-router';
-import { FiPlus, FiMenu, FiX } from 'react-icons/fi';
+import { FiPlus, FiMenu, FiX, FiSettings } from 'react-icons/fi';
 import LogoutButton from './auth/LogoutButton';
 import Logo from './ui/Logo';
 import { useUnits } from '../context/Units';
@@ -54,6 +54,9 @@ const NavBar = () => {
                   aria-label={`Distances are shown in ${unit === 'km' ? 'kilometres' : 'miles'}. Switch to ${unit === 'km' ? 'miles' : 'kilometres'}`}>
                   {unit}
                 </button>
+                <NavLink to='/settings' className='btn btn--ghost btn--sm navbar__settings' aria-label='Account settings'>
+                  <FiSettings aria-hidden='true' /><span className='navbar__settings-text'>Settings</span>
+                </NavLink>
                 <LogoutButton />
               </div>
             </>

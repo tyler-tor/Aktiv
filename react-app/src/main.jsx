@@ -4,6 +4,7 @@ import { Provider } from 'react-redux';
 import { ModalProvider } from './context/Modal';
 
 import { UnitsProvider } from './context/Units';
+import { ThemeProvider } from './context/Theme';
 import { ToastProvider } from './context/Toast';
 import App from './App';
 import configureStore from './store';
@@ -15,6 +16,7 @@ const store = configureStore();
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <Provider store={store}>
+      <ThemeProvider>
       <UnitsProvider>
         <ToastProvider>
           <ModalProvider>
@@ -22,6 +24,7 @@ createRoot(document.getElementById('root')).render(
           </ModalProvider>
         </ToastProvider>
       </UnitsProvider>
+      </ThemeProvider>
     </Provider>
   </React.StrictMode>
 );

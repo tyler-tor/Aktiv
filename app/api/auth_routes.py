@@ -3,6 +3,7 @@ from sqlalchemy import func
 from app.models import User, Route, Workout, db
 from app.forms import LoginForm
 from app.forms import SignUpForm
+from app.forms import AccountForm, ChangePasswordForm, DeleteAccountForm
 from flask_login import current_user, login_user, logout_user, login_required
 from werkzeug.security import generate_password_hash, check_password_hash
 from app.s3_helpers import is_uploaded_image_url
@@ -113,6 +114,11 @@ def sign_up():
     return {'errors': validation_errors_to_error_messages(form.errors)}, 400
 
 
+# Everyone who clicks "Demo login" shares one account, so its details,
+# password and picture can't be changed and it can't be deleted.
+DEMO_READ_ONLY = ({'errors': ['The demo account is read-only. Sign up to manage your own account.']}, 403)
+
+
 @auth_routes.route('/profile-picture', methods=['PUT'])
 @login_required
 def set_profile_picture():
@@ -120,8 +126,10 @@ def set_profile_picture():
     Sets the current user's profile picture. Only accepts a URL that was
     returned by /api/img/upload (our bucket, uploads/ prefix). Used by the
     sign-up page, which uploads the picture right after the account exists
-    (uploads require login).
+    (uploads require login), and by the Settings page.
     """
+    if current_user.is_demo:
+        return DEMO_READ_ONLY
     data = request.get_json(silent=True) or {}
     url = data.get('profile_picture') or ''
     if not isinstance(url, str) or len(url) > 255 or not is_uploaded_image_url(url):
@@ -129,6 +137,67 @@ def set_profile_picture():
     current_user.profile_picture = url
     db.session.commit()
     return {'profilePicture': url}
+
+
+@auth_routes.route('/profile', methods=['PUT'])
+@login_required
+def update_profile():
+    """
+    Updates the current user's username, email, first and last name
+    (Settings page). Returns the new session payload.
+    """
+    if current_user.is_demo:
+        return DEMO_READ_ONLY
+    form = AccountForm()
+    if not form.validate_on_submit():
+        return {'errors': validation_errors_to_error_messages(form.errors)}, 400
+    current_user.username = form.data['username']
+    current_user.email = form.data['email']
+    current_user.first_name = form.data['first_name']
+    current_user.last_name = form.data['last_name']
+    db.session.commit()
+    return session_payload(current_user)
+
+
+@auth_routes.route('/password', methods=['PUT'])
+@login_required
+def change_password():
+    """
+    Changes the current user's password. The current password is required so
+    a session left open on someone else's computer can't be used to take over
+    the account.
+    """
+    if current_user.is_demo:
+        return DEMO_READ_ONLY
+    form = ChangePasswordForm()
+    if not form.validate_on_submit():
+        return {'errors': validation_errors_to_error_messages(form.errors)}, 400
+    if not current_user.check_password(form.data['current_password']):
+        return {'errors': ['current_password : Current password is incorrect.']}, 400
+    current_user.password = form.data['new_password']
+    db.session.commit()
+    return {'message': 'Password changed'}
+
+
+@auth_routes.route('/account', methods=['DELETE'])
+@login_required
+def delete_account():
+    """
+    Deletes the current user and everything they own (routes, workouts,
+    comments, friendships), then logs them out. Needs the password.
+    """
+    if current_user.is_demo:
+        return DEMO_READ_ONLY
+    form = DeleteAccountForm()
+    if not form.validate_on_submit():
+        return {'errors': validation_errors_to_error_messages(form.errors)}, 400
+    if not current_user.check_password(form.data['password']):
+        return {'errors': ['password : Password is incorrect.']}, 400
+    user = db.session.get(User, current_user.id)
+    logout_user()
+    db.session.delete(user)
+    db.session.commit()
+    return {'message': 'Account deleted'}
 
 
 @auth_routes.route('/unauthorized')
