@@ -18,7 +18,13 @@ function Routes() {
         Promise.resolve(dispatch(getAllRoutes({ withPaths: true }))).catch(() => setFailed(true));
     }, [dispatch]);
 
-    const routes = routesById ? Object.values(routesById).sort((a, b) => b.id - a.id) : null;
+    // Show the cards only once every route has its path. Coming from the home
+    // map, the store holds the list without paths; drawing that first made
+    // each card show straight lines for a moment, then redraw (the "blip").
+    const all = routesById ? Object.values(routesById) : null;
+    const routes = all && all.every((route) => 'polyline' in route)
+        ? all.sort((a, b) => b.id - a.id)
+        : null;
 
     return (
         <div className='page list-page'>

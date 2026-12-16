@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { FiMessageSquare } from 'react-icons/fi';
 import Avatar from './Avatar';
 import StatStrip from './StatStrip';
-import RouteSketch from '../RouteSketch/RouteSketch';
+import RouteMapImage from '../RouteSketch/RouteMapImage';
 import { useUnits } from '../../context/Units';
 import { activityKind, activityLabel, formatDate, formatDuration } from '../../utils/format';
 import './ActivityCard.css';
@@ -60,7 +60,7 @@ export default function ActivityCard({ activity, kind, showOwner = true, heading
 
             <Link to={href} className="media activity__media" tabIndex={-1} aria-hidden="true">
                 {isRoute
-                    ? <RouteSketch polyline={activity.polyline} precision={activity.polylinePrecision} start={activity.startingPoint} end={activity.endingPoint} waypoints={activity.waypoints} title={activity.title} />
+                    ? <RouteMapImage route={activity} />
                     : <img src={activity.imageUrl} alt="" loading="lazy" decoding="async" />}
             </Link>
 

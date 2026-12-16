@@ -5,11 +5,20 @@ const routesSlice = createSlice({
     initialState: { currentRoute: null, routes: null },
     reducers: {
         // Loading all routes replaces the list and clears currentRoute.
+        // The home map loads the list without paths (`polyline`); a path
+        // already in the store is kept when the route has not changed since,
+        // so going Routes -> Map -> Routes does not drop the drawn paths.
         getRoutes(state, action) {
+            const previous = state.routes || {};
             state.currentRoute = null;
             state.routes = {};
             action.payload.forEach((route) => {
-                state.routes[route.id] = route;
+                const old = previous[route.id];
+                const keepPath = !('polyline' in route) && old && 'polyline' in old
+                    && old.updatedAt === route.updatedAt;
+                state.routes[route.id] = keepPath
+                    ? { ...route, polyline: old.polyline, polylinePrecision: old.polylinePrecision }
+                    : route;
             });
         },
         getCurrentRouteAction(state, action) {
