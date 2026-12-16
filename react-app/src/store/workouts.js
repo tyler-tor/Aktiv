@@ -22,10 +22,11 @@ const workoutsSlice = createSlice({
         },
         updateWorkoutAction(state, action) {
             state.currentWorkout = action.payload;
-            state.workouts[action.payload.id] = action.payload;
+            // Same guard as routes.js: the list is null until it has been loaded.
+            if (state.workouts) state.workouts[action.payload.id] = action.payload;
         },
         deleteWorkoutAction(state, action) {
-            delete state.workouts[action.payload];
+            if (state.workouts) delete state.workouts[action.payload];
         },
     },
 });

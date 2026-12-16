@@ -15,15 +15,20 @@ const routesSlice = createSlice({
         getCurrentRouteAction(state, action) {
             state.currentRoute = action.payload;
         },
+        // add/update/delete only touch the list once it has been loaded
+        // (routes is null until then). A page that needs the list loads it
+        // from the server, which already includes the change. Without this,
+        // saving a route on a freshly opened page crashed ("Cannot set
+        // properties of null") and the form stayed on "Saving...".
         addRouteAction(state, action) {
-            state.routes[action.payload.id] = action.payload;
+            if (state.routes) state.routes[action.payload.id] = action.payload;
         },
         updateRouteAction(state, action) {
             state.currentRoute = action.payload;
-            state.routes[action.payload.id] = action.payload;
+            if (state.routes) state.routes[action.payload.id] = action.payload;
         },
         deleteRouteAction(state, action) {
-            delete state.routes[action.payload];
+            if (state.routes) delete state.routes[action.payload];
         },
     },
 });
