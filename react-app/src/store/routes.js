@@ -45,8 +45,11 @@ export const getCurrentRoute = (routeId) => async (dispatch) => {
     }
 }
 
-export const getAllRoutes = () => async (dispatch) => {
-    const response = await csrfFetch('/api/routes/');
+// withPaths: also fetch each route's stored path, for pages that draw the
+// routes (the Routes page). The home map only needs markers, so it leaves
+// them out and gets a much smaller answer.
+export const getAllRoutes = ({ withPaths = false } = {}) => async (dispatch) => {
+    const response = await csrfFetch(withPaths ? '/api/routes/?paths=1' : '/api/routes/');
 
     if (response.ok) {
         const data = await response.json();

@@ -15,7 +15,7 @@ function Routes() {
     usePageTitle('Routes');
 
     useEffect(() => {
-        Promise.resolve(dispatch(getAllRoutes())).catch(() => setFailed(true));
+        Promise.resolve(dispatch(getAllRoutes({ withPaths: true }))).catch(() => setFailed(true));
     }, [dispatch]);
 
     const routes = routesById ? Object.values(routesById).sort((a, b) => b.id - a.id) : null;

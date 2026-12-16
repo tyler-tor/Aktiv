@@ -57,6 +57,9 @@ def all_routes():
     Without parameters: every route (the home map needs them all), ordered by id.
     `?limit=20&cursor=...`: one page, newest first; `nextCursor` in the answer
     is the cursor for the next page (null on the last page).
+    `?paths=1`: also include each route's stored path (`polyline`), for pages
+    that draw the routes (the Routes page's cards). Left out by default to keep
+    the home map's list small: it only places markers.
     """
     try:
         limit = get_limit(request.args)
@@ -66,8 +69,8 @@ def all_routes():
             Route, limit, request.args.get('cursor'))
     except PaginationError as error:
         return {'errors': [str(error)]}, 400
-    # No polylines in this list (the home map only needs markers): much smaller.
-    return {'routes': [route.to_dict(polyline=False) for route in routes], 'nextCursor': next_cursor}
+    with_paths = request.args.get('paths', '').lower() in ('1', 'true', 'yes')
+    return {'routes': [route.to_dict(polyline=with_paths) for route in routes], 'nextCursor': next_cursor}
 
 
 # add a new route

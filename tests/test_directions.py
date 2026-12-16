@@ -191,3 +191,15 @@ def test_backfill_failure_keeps_the_old_path(with_token, fake):
     assert '1 without a result' in result.output
     db.session.refresh(route)
     assert route.encoded_polyline == 'old_precision5' and route.polyline_precision == 5
+
+
+def test_route_list_includes_paths_only_when_asked(with_token, client, fake):
+    """The Routes page asks for ?paths=1 to draw each route's real path; the
+    home map's plain list leaves the paths out to stay small."""
+    make_user(); login(client)
+    client.post('/api/routes/', json=ROUTE)
+    plain = client.get('/api/routes/').get_json()['routes']
+    assert plain and all('polyline' not in r for r in plain)
+    with_paths = client.get('/api/routes/?paths=1').get_json()['routes']
+    assert with_paths[0]['polyline'] == 'abc_polyline6'
+    assert with_paths[0]['polylinePrecision'] == 6
