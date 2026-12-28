@@ -1,118 +1,75 @@
 # Aktiv
 
-Welcome to my application where users can view/create/delete Routes and interact by commenting on their own or other's routes.
+Plan walking and cycling routes on a map, log your workouts, and follow what your friends are up to. A Strava-style app.
 
-## Technologies Used:
-- JavaScript
-- Python
-- SqlAlchemy
-- React
-- Redux
-- CSS
-- Mapbox GL JS (react-map-gl) and the Mapbox Directions API
-- AWS
-- Flask
-- Alembic
-- DockerFile
-- Postgres
-- Git
+**Live:** [aktiv.tylertorrero.dev](https://aktiv.tylertorrero.dev). Click **Try the demo account** to look around without signing up.
 
-[![My Skills](https://skills.thijs.gg/icons?i=js,html,css,docker,postgres,nodejs,py,react,git)](https://skills.thijs.gg)
+![The Aktiv home map: route pins across North America, grouped where they're close together](docs/screenshots/map.jpg)
 
-## How to get started
-  1. Copy the code sample into a local repository
-  2. Install Python 3.12, then create a virtual environment and install the backend dependencies:
-    - python3.12 -m venv .venv
-    - source .venv/bin/activate   (Windows: .venv\Scripts\activate)
-    - pip install -r requirements.txt -r requirements-dev.txt
-  3. Install Docker If not already make sure to follow instructions here docker.com/products/docker-desktop/
-  4. Create a .env file in the root of your project based off of the .env.example
-  5. Now create and seed your database using the following
-    - flask db upgrade
-    - flask seed all   (only seeds an empty database; `flask seed all --reset` wipes and re-seeds, local only)
-  6. Once that is done confirm you are in the root of your project folder, then run 'flask run' (port 8000, from .flaskenv)
-     (the app is built by `create_app()` in `app/__init__.py`; in production gunicorn runs `wsgi:app`, see the Dockerfile)
-     Or, with Docker: `docker compose up --build` runs the API on port 8000 with its own database.
-  7. Now in a new terminal 'cd' into your react-app folder and run 'npm install' so all dependencies will install
-  8. Now run 'npm run dev' (or 'npm start') to start the Vite dev server; it forwards /api requests to Flask on port 8000
-     (set VITE_BACKEND_URL in react-app/.env.local to use another address)
-  9. The application will start at http://localhost:3000/
+I first built Aktiv in 2022 as a project at App Academy. Since then I've rebuilt most of it: a new design with light and dark themes, Mapbox maps instead of Google Maps, routes that follow real roads and trails, workouts and an activity feed, a test suite, and a production deployment on AWS.
 
-## Walkthrough of application
+Built by Tyler Torrero: [GitHub](https://github.com/tyler-tor) · [LinkedIn](https://www.linkedin.com/in/derek-torrero-02823018a/)
 
-### Login Page
+## What you can do
 
-![image](https://user-images.githubusercontent.com/93111660/206751136-457ed00c-e913-433d-87c1-7fa503d4963f.png)
-- If you are a existing User with the proper credentials you can login here.
+- **Plan a route.** Click the map to drop a start, a finish and any stops in between, and drag a pin to move it. The path follows real roads and trails (Mapbox Directions), and Aktiv works out the distance and expected time.
+- **Explore everyone's routes** on the home map. Nearby pins group together; click one to fly to its route. Every route card shows a small map of the path.
+- **Log workouts** (walks, runs, hikes and bike rides) with their time and pace.
+- **Follow friends.** The activity feed shows your friends' workouts (or everyone's), with suggestions for people you may know.
+- **Comment** on routes and workouts, and edit or delete your own comments.
+- **Make it yours:** kilometres or miles, a System / Light / Dark theme, and account settings (name, picture, password).
 
-### Signup Page
+## Screenshots
 
-![image](https://user-images.githubusercontent.com/93111660/206635919-c9aaff96-8475-4008-b5ad-565bf695adb9.png)
-- If you are not already a user you can easily signup here to enjoy!
+| | |
+|---|---|
+| ![Route cards, each with its distance, estimated time and a small map of the path](docs/screenshots/routes.jpg) | ![A route page: the path drawn on a Mapbox map with its distance and estimated time](docs/screenshots/route.jpg) |
+| **Routes**: every route shared on Aktiv, newest first | **A route**: the path, distance, time and comments |
+| ![The activity feed in the dark theme, with a workout card and the friends list](docs/screenshots/activity-dark.jpg) | ![The login page: "Plan the route. Log the effort. Cheer each other on."](docs/screenshots/login.jpg) |
+| **Activity** in the dark theme | **Log in**, or try the demo account |
 
-### Landing page after Login/Signup
+## Built with
 
-![image](https://user-images.githubusercontent.com/93111660/206814749-25bbbcee-e081-4694-83dc-af19fbad4e81.png)
-- Here you have view all created routes and view them individually by following the links.
+- **Frontend:** React 19, Redux Toolkit, React Router 7, Vite. Maps use Mapbox GL JS (react-map-gl), with supercluster for grouping pins.
+- **Backend:** Python 3.12, Flask 3, SQLAlchemy 2, Alembic migrations, Flask-Login, and Flask-WTF for CSRF protection. Route paths come from the Mapbox Directions API, called from the server so its token never reaches the browser, with a rate limit.
+- **Database:** PostgreSQL in production, SQLite for local development.
+- **Images:** uploads are resized with Pillow and stored in S3.
+- **Quality:** 72 pytest tests and ESLint (with jsx-a11y for accessibility).
 
-### Selecting a individual route on the landing page
+## How it runs in production
 
-![image](https://user-images.githubusercontent.com/93111660/206814828-33509729-f9a9-451c-ab0c-170da4d191cd.png)
-- By clicking on the route title you can view the route and it's details
+Everything runs on my own AWS account, set up by hand as a learning project:
 
-### Viewing a routes page
+- **Frontend:** CloudFront serves the React build from a private S3 bucket.
+- **API:** CloudFront sends `/api/*` to a Docker Compose stack on EC2, with Caddy in front of gunicorn.
+- **Database and uploads:** the database is on RDS PostgreSQL. Uploaded pictures live in a private S3 bucket that CloudFront serves at `/media`.
+- **DNS and HTTPS:** DNS is on Cloudflare, and the certificates come from AWS Certificate Manager.
 
-![image](https://user-images.githubusercontent.com/93111660/206814876-8656f201-5d83-49f1-b59f-102547810e7c.png)
-- Here you have access to view the route and it's details and also the user that created this route
+The demo account is shared by every visitor. `flask demo reset` puts its routes, workouts, comments and friends back to the seed data and leaves everyone else alone.
 
-### Comments on a individual route
+## Run it locally
 
-![image](https://user-images.githubusercontent.com/93111660/206814899-59a0df07-7d0c-4cbf-92fa-ddef14120889.png)
-- A little further down the page you can see comments other users have made as well as produce comments of your own
+You need Python 3.12, Node 20.19+ (or 22.12+) and a free [Mapbox](https://www.mapbox.com/) access token.
 
+```bash
+# Backend (from the repo root)
+python3.12 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt -r requirements-dev.txt
+cp .env.example .env               # every setting is explained in the file
+flask db upgrade
+flask seed all                     # only seeds an empty database
+flask run                          # http://localhost:8000
 
-### Adding a comment
+# Frontend (second terminal)
+cd react-app
+cp .env.example .env.local         # put your Mapbox token in VITE_MAPBOX_TOKEN
+npm install
+npm run dev                        # http://localhost:3000
+```
 
-![image](https://user-images.githubusercontent.com/93111660/206814913-f21bf8be-396e-443f-9a6b-85bf77732251.png)
-- By clicking the add comment button you can add a comment and interact with other users
+Vite forwards `/api` requests to Flask on port 8000. Set `MAPBOX_SERVER_TOKEN` in `.env` too if you want route paths that follow roads; without it, routes are drawn as straight lines between the pins.
 
-### Editing/Deleting a comment
+**With Docker instead:** `docker compose up --build` runs the API on port 8000 with SQLite, and `docker compose up --build api-pg` does the same with PostgreSQL 17. Then start the frontend as above. The comments at the top of `docker-compose.yml` explain the options.
 
-![image](https://user-images.githubusercontent.com/93111660/206814975-a876bb93-2b61-4fa3-97d3-d1ba103667dd.png)
-- Selecting the icon to the right of your comment here you will have the option to edit or delete
-
-![image](https://user-images.githubusercontent.com/93111660/206815044-cae32ffd-8739-458e-b4da-6fa019bbe9d2.png)
-- The comment list will update accordingly
-
-
-### Adding a route
-
-![image](https://user-images.githubusercontent.com/93111660/206815110-f5ad8ec1-46df-4e2e-b3d0-639054cffef6.png)
-- Using the navbar '+ Route' button this will direct you to adding a new Route
-
-
-![image](https://user-images.githubusercontent.com/93111660/206815481-c963c8cc-2133-4490-a22b-a76667ba59e5.png)
-- Click the map to place a start, a finish and any stops in between (drag a pin to adjust it). The route, its distance and its expected time are worked out for you
-
-- You also have the ability to set a picture for your route with some information about it.
-
-- Once completed it will redirect you to the homepage where you have access to all routes including your newly created route!
-
-### Editing/Deleting a route
-
-![image](https://user-images.githubusercontent.com/93111660/206816067-8ac431f4-fc27-48bc-a114-e7d9786c9fd6.png)
-- If you are the user that created the route you will have access to edit or delete the desired route.
-
-![image](https://user-images.githubusercontent.com/93111660/206815971-5d969558-dd1c-42cc-bc9b-bfe4c4230b38.png)
-- When selecting to edit a edit modal will be brought up where you can drag the route's pins, add or remove stops and update your route
-
-- Once completed it will reload the data and show you your updated route
-
-![image](https://user-images.githubusercontent.com/93111660/206816320-b8c6b22b-cbcb-4e46-9702-514b638c1202.png)
-- If you decide to delete this modal will pop up confirming this is the desired result, if so it will redirect you to the home page to confirm that this route has in fact been deleted
-
-### Viewing a user's profile page
-
-![image](https://user-images.githubusercontent.com/93111660/206754988-e3bdd9bf-c220-47cd-b686-b469fbd184a8.png)
-- By Selecting a user's username on a route you will have access to that user's profile page where you can view all those user's routes and visit those routes if so desired.
-
+**Checks:** `pytest` (backend) and `npm run lint` (in `react-app`).

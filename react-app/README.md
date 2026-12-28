@@ -1,7 +1,14 @@
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+# Aktiv frontend (React + Vite)
 
-Your React App will live here.  You will need to run `npm install` to install all your dependencies before starting up the application. While in development, run this application from this location using `npm start`.
+Requires Node 20.19+ or 22.12+. See the [main README](../README.md) for the whole app.
 
-No environment variables are needed to run this application in development, but be sure to set the REACT_APP_BASE_URL environment variable when you deploy!
+```bash
+cp .env.example .env.local   # put your Mapbox public token (pk.…) in VITE_MAPBOX_TOKEN
+npm install
+npm run dev      # http://localhost:3000, /api is forwarded to Flask on :8000
+npm run build    # production build into react-app/dist (uploaded to S3, served by CloudFront)
+npm run preview  # serve the production build locally
+npm run lint     # ESLint, including accessibility rules (jsx-a11y)
+```
 
-This app will be automatically built when you push to your main branch on Github.
+Start the Flask backend first (`flask run` from the repo root) so `/api` calls work. Set `VITE_BACKEND_URL` in `.env.local` if it runs somewhere other than http://localhost:8000. Only variables that start with `VITE_` reach the browser code (`import.meta.env.VITE_...`), so never put a secret in one.
